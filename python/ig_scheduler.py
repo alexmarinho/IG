@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Iterated Greedy for scheduling with rejection (OAS / MaScLib).
 
-The 2015 algorithm, rewritten as the 2017 Python version should have been:
-no deepcopy, incremental evaluation (recompute only downstream of an edit and
-stop at the first absorbing idle gap), plain data structures, zero runtime
-dependencies. Semantics are identical to the validated Rust engine in
-``engine/``: cost = setup cost + mode cost + weighted tardiness (ASAP timing)
-for performed jobs, plus rejection costs; money is kept in integer deci-units
-(x10) because the data has fractional tardiness weights.
+The 2015 algorithm in one file with no dependencies: incremental evaluation
+(an edit re-times only the jobs after it, and stops at the first idle gap that
+absorbs the change) over plain lists. The objective and the parser are the
+Rust engine's in ``engine/``: cost = setup cost + mode cost + weighted
+tardiness (each job as early as possible) for scheduled jobs, plus the
+rejection costs; money is kept in integer deci-units (x10) because the data
+has fractional tardiness weights.
 
 Command line (installed by the package as ``ig-solve``):
 
@@ -34,7 +34,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = ["Instance", "Job", "Result", "State", "main", "solve"]
 
@@ -60,32 +60,112 @@ class Job:
     end_max: int  # hard completion deadline
 
 
+#: Setup matrices are dense, so a file naming an absurd setup state is refused
+#: rather than allowed to exhaust memory. The shipped instances use at most 11.
+MAX_STATES = 1024
+
+#: ``END_MAX`` when a file gives none: a deadline that never binds.
+NO_DEADLINE = 2**60
+
+_I64 = 2**63 - 1
+
+
+def _fixed_point(text: str, scale: int) -> int | None:
+    """Read a plain decimal (``-12``, ``7.5``, ``0.80``) as the integer
+    ``value * 10**scale``, exactly, without going through a float. None when
+    the text is not a plain decimal, has more than `scale` significant decimal
+    places, or does not fit in 64 bits (the Rust engine's limit)."""
+    negative = text.startswith("-")
+    digits = text[1:] if text[:1] in "+-" else text
+    whole, _, fraction = digits.partition(".")
+    if not whole and not fraction:
+        return None
+    if not all(c in "0123456789" for c in whole + fraction):
+        return None
+    fraction = fraction.rstrip("0")
+    if len(fraction) > scale:
+        return None
+    value = int(whole + fraction or "0") * 10 ** (scale - len(fraction))
+    if value > _I64:
+        return None
+    return -value if negative else value
+
+
 class _Row:
-    """One data line of a MASC CSV section, with header-aware typed accessors."""
+    """One data row of a section, with typed access to its cells by column
+    name. Error messages match the Rust parser's."""
 
-    __slots__ = ("_cells", "_cols")
+    __slots__ = ("_cells", "_columns", "line", "section")
 
-    def __init__(self, cols: dict[str, int], cells: list[str]) -> None:
-        self._cols = cols
+    def __init__(self, section: str, line: int, columns: list[str], cells: list[str]) -> None:
+        self.section = section
+        self.line = line
+        self._columns = columns
         self._cells = cells
 
-    def get(self, name: str) -> str | None:
-        idx = self._cols.get(name)
-        return self._cells[idx] if idx is not None else None
+    def cell(self, column: str) -> str | None:
+        """The cell under `column`; None when the section has no such column,
+        the row is shorter than its header, or the cell is empty. The first
+        column of that name wins."""
+        try:
+            at = self._columns.index(column)
+        except ValueError:
+            return None
+        value = self._cells[at] if at < len(self._cells) else ""
+        return value or None
 
-    def geti(self, name: str, default: int = 0) -> int:
-        v = self.get(name)
-        return int(float(v)) if v not in (None, "") else default
+    def refuse(self, why: str) -> ValueError:
+        return ValueError(f"line {self.line}: {self.section} row: {why}")
 
-    def deci(self, name: str, default: int = 0) -> int:
-        """Money field in deci-units (the data has 0.1-granular weights)."""
-        v = self.get(name)
-        return round(float(v) * 10) if v not in (None, "") else default
+    def _bad(self, column: str, value: object, expected: str) -> ValueError:
+        shown = f'"{value}"' if isinstance(value, str) else value
+        return ValueError(f"line {self.line}: {self.section}.{column} is {shown}, expected {expected}")
+
+    def int(self, column: str) -> int | None:
+        """An integer field (a time). ``7`` and ``7.0`` are 7; ``7.5`` is an error."""
+        v = self.cell(column)
+        if v is None:
+            return None
+        value = _fixed_point(v, 0)
+        if value is None:
+            raise self._bad(column, v, "an integer")
+        return value
+
+    def duration(self, column: str) -> int:
+        """A processing or setup time: an integer that cannot be negative."""
+        t = self.int(column) or 0
+        if t < 0:
+            raise self._bad(column, str(t), "a non-negative time")
+        return t
+
+    def index(self, column: str) -> int | None:
+        """An activity id or a setup state: a non-negative integer."""
+        v = self.int(column)
+        if v is not None and v < 0:
+            raise self._bad(column, str(v), "a non-negative integer")
+        return v
+
+    def require_index(self, column: str) -> int:
+        v = self.index(column)
+        if v is None:
+            raise self.refuse(f"no {column}")
+        return v
+
+    def deci(self, column: str) -> int | None:
+        """A money field in deci-units: ``0.8`` is 8, ``150`` is 1500, and
+        ``0.25`` is an error because it cannot be represented."""
+        v = self.cell(column)
+        if v is None:
+            return None
+        value = _fixed_point(v, 1)
+        if value is None:
+            raise self._bad(column, v, "a number with at most one decimal place")
+        return value
 
 
 @dataclass(slots=True)
 class Instance:
-    """A parsed single-machine MASC instance (see ``masclib/README.md``)."""
+    """A parsed single-machine MaScLib instance (see ``masclib/README.md``)."""
 
     name: str
     jobs: list[Job]
@@ -101,85 +181,116 @@ class Instance:
 
     @classmethod
     def parse(cls, path: str | Path) -> Instance:
-        """Parse a MASC CSV file; the instance name falls back to the file stem."""
+        """Parse a MaScLib CSV file; the instance name falls back to the file
+        stem. A malformed file raises ValueError naming the file and line."""
         path = Path(path)
-        return cls.parse_text(path.read_text(), path.stem)
+        text = path.read_text(encoding="utf-8")
+        try:
+            return cls.parse_text(text, path.stem)
+        except ValueError as exc:
+            raise ValueError(f"{path}: {exc}") from None
 
     @classmethod
     def parse_text(cls, text: str, fallback_name: str = "?") -> Instance:
-        """Parse MASC CSV text.
+        """Parse MaScLib CSV text, exactly as the Rust engine does.
 
-        Sections are self-describing: a ``SECTION|NAMES,COL,...`` header line
-        declares the columns, then ``SECTION,...`` data lines follow. Missing
-        columns fall back to defaults. Multi-machine files (several RESOURCE
-        rows, or several MODE rows for one activity) are rejected loudly.
+        A file is a set of sections. A ``SECTION|NAMES,COL,...`` header row
+        declares a section's columns, then ``SECTION,value,...`` rows follow;
+        values are looked up by column name. A column that is absent takes its
+        default. Times are integers; money is kept in deci-units (x10). The
+        parser raises ValueError, with the line number, rather than guess: more
+        than one machine, mode or due date per activity, a number it cannot
+        read, a fractional time, a cost finer than 0.1, or no jobs at all.
         """
-        columns: dict[str, dict[str, int]] = {}  # section -> column -> cell index
-        name = fallback_name
+        name = ""
+        headers: dict[str, list[str]] = {}
+        machines = 0
         init_state = 0
-        n_resources = 0
         fams: dict[int, int] = {}
         dues: dict[int, tuple[int, int]] = {}
         modes: dict[int, tuple[int, int, int, int, int]] = {}
         setups: list[tuple[int, int, int, int]] = []
 
-        for raw in text.splitlines():
+        lines = text.lstrip("\ufeff").split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
+        for number, raw in enumerate(lines, start=1):
             line = raw.strip()
             if not line:
                 continue
-            cells = line.split(",")
-            tag = cells[0]
+            cells = [c.strip() for c in line.split(",")]
+            tag, cells = cells[0], cells[1:]
             if "|" in tag:
-                sec, kind = tag.split("|", 1)
+                section, kind = tag.split("|", 1)
                 if kind == "NAMES":
-                    cols: dict[str, int] = {}
-                    for i, cname in enumerate(cells[1:], start=1):
-                        cols.setdefault(cname, i)  # first occurrence wins
-                    columns[sec] = cols
+                    headers[section] = cells
                 continue
 
-            row = _Row(columns.get(tag, {}), cells)
+            row = _Row(tag, number, headers.get(tag, []), cells)
             if tag == "MODEL":
-                name = row.get("NAME") or name
+                name = row.cell("NAME") or name
             elif tag == "RESOURCE":
-                n_resources += 1
-                if n_resources > 1:
+                machines += 1
+                if machines > 1:
                     raise ValueError(
                         "multi-resource (multi-machine) instances are not supported yet; "
                         "this parser would silently collapse them to a wrong single-machine instance")
-                init_state = row.geti("INITIAL_SETUP_STATE")
+                capacity = row.int("CAPACITY")
+                if capacity is not None and capacity != 1:
+                    raise row.refuse("a machine with CAPACITY other than 1 is not supported")
+                init_state = row.index("INITIAL_SETUP_STATE") or 0
             elif tag == "ACTIVITY":
-                fams[row.geti("ACTIVITY_ID")] = row.geti("SETUP_STATE")
+                jid = row.require_index("ACTIVITY_ID")
+                fam = row.index("SETUP_STATE") or 0
+                if jid in fams:
+                    raise row.refuse("a second ACTIVITY row for the same activity")
+                fams[jid] = fam
             elif tag == "SETUP_MATRIX":
-                setups.append((row.geti("FROM_STATE"), row.geti("TO_STATE"),
-                               row.geti("SETUP_TIME"), row.deci("SETUP_COST")))
+                setups.append((row.require_index("FROM_STATE"), row.require_index("TO_STATE"),
+                               row.duration("SETUP_TIME"), row.deci("SETUP_COST") or 0))
             elif tag == "DUE_DATE":
-                dues[row.geti("ACTIVITY_ID")] = (row.geti("DUE_TIME"),
-                                                 row.deci("TARDINESS_VARIABLE_COST"))
+                jid = row.require_index("ACTIVITY_ID")
+                due = (row.int("DUE_TIME") or 0, row.deci("TARDINESS_VARIABLE_COST") or 0)
+                row.deci("EARLINESS_VARIABLE_COST")  # checked, but not part of the objective
+                if jid in dues:
+                    raise row.refuse("several DUE_DATE rows for one activity are not supported; "
+                                     "the last row would silently win")
+                dues[jid] = due
             elif tag == "MODE":
-                if row.geti("ACTIVITY_ID") in modes:
+                jid = row.require_index("ACTIVITY_ID")
+                end_max = row.int("END_MAX")
+                mode = (row.deci("MODE_COST") or 0, row.duration("PROCESSING_TIME"),
+                        row.int("START_MIN") or 0, NO_DEADLINE if end_max is None else end_max,
+                        row.deci("UNPERFORMED_COST") or 0)
+                if jid in modes:
                     raise ValueError(
                         "multiple MODE rows for one activity (machine-choice instances) are not "
                         "supported yet; the last row would silently win")
-                modes[row.geti("ACTIVITY_ID")] = (
-                    row.deci("MODE_COST"), row.geti("PROCESSING_TIME"), row.geti("START_MIN"),
-                    row.geti("END_MAX", 2**60), row.deci("UNPERFORMED_COST"))
+                modes[jid] = mode
 
-        n_states = max([f + 1 for f, _, _, _ in setups]
-                       + [t + 1 for _, t, _, _ in setups]
-                       + [init_state + 1, 1])
+        if not modes:
+            raise ValueError("no MODE rows: this is not a MaScLib instance, or it has no jobs")
+
+        jobs = []
+        for jid in sorted(modes):
+            mode, p, rel, end_max, rej = modes[jid]
+            # an activity with no due date is never late: due at its deadline, weight 0
+            due, w = dues.get(jid, (end_max, 0))
+            jobs.append(Job(jid, fams.get(jid, 0), p, rel, due, w, mode, rej, end_max))
+
+        # Every state anything refers to gets a row and a column, so a family
+        # the matrix never mentions still indexes inside it (at zero setup).
+        n_states = 1 + max([max(f, t) for f, t, _, _ in setups]
+                           + [j.fam for j in jobs] + [init_state])
+        if n_states > MAX_STATES:
+            raise ValueError(f"setup state {n_states - 1} is out of range "
+                             f"(at most {MAX_STATES} states are supported)")
         setup_t = [[0] * n_states for _ in range(n_states)]
         setup_c = [[0] * n_states for _ in range(n_states)]
         for f, t, stime, scost in setups:
             setup_t[f][t] = stime
             setup_c[f][t] = scost
-
-        jobs = []
-        for jid in sorted(modes):
-            mode, p, rel, end_max, rej = modes[jid]
-            due, w = dues.get(jid, (end_max, 0))
-            jobs.append(Job(jid, fams.get(jid, 0), p, rel, due, w, mode, rej, end_max))
-        return cls(name, jobs, n_states, init_state, setup_t, setup_c)
+        return cls(name or fallback_name, jobs, n_states, init_state, setup_t, setup_c)
 
 
 # ---------------------------------------------------------------- evaluator
@@ -238,6 +349,34 @@ class State:
             t, state = f, j.fam
         self.fin, self.cum, self.perf_cost = fin, cum, total
 
+    def _rebuild_feasible(self) -> None:
+        """Like `rebuild`, but reject every job that would finish after its
+        hard deadline, so that what is left is feasible. Removing jobs can
+        delay the ones after them when a direct setup takes longer than the
+        detour through the removed job's family."""
+        inst = self.inst
+        jobs, setup_t, setup_c = inst.jobs, inst.setup_t, inst.setup_c
+        kept: list[int] = []
+        fin: list[int] = []
+        cum: list[int] = []
+        t, state, total = 0, inst.init_state, 0
+        for jid in self.order:
+            j = jobs[jid]
+            stime = setup_t[state][j.fam]
+            rel_s = j.rel - stime
+            f = (t if t > rel_s else rel_s) + stime + j.p
+            if f > j.end_max:
+                self.in_seq[jid] = False
+                self.rej_cost += j.rej
+                continue
+            td = f - j.due
+            total += setup_c[state][j.fam] + j.mode + (td * j.w if td > 0 else 0)
+            kept.append(jid)
+            fin.append(f)
+            cum.append(total)
+            t, state = f, j.fam
+        self.order, self.fin, self.cum, self.perf_cost = kept, fin, cum, total
+
     def _before(self, pos: int) -> tuple[int, int]:
         """(finish time, setup state) of the machine just before `pos`."""
         if pos == 0:
@@ -247,15 +386,12 @@ class State:
     def try_insert(self, jid: int, pos: int, cutoff: int | None = None) -> int | None:
         """Total cost after inserting `jid` at `pos`, or None if infeasible.
 
-        `cutoff` enables exact lower-bound pruning. Every cost that enters the
-        objective is non-negative, so the partial cost accumulated over the jobs
-        walked so far (``prefix + rejection deltas + new``) can only grow as the
-        walk continues and is therefore a valid lower bound on the final
-        candidate cost. Once that running bound reaches `cutoff` the candidate can
-        never be selected (selection is strict ``<``), so we stop the walk and
-        return the bound. Pass `cutoff` only on non-negative-cost instances;
-        without it the result is byte-for-byte the old behaviour. A candidate that
-        *can* win never trips the bound, so its returned cost is always exact.
+        With `cutoff`, the walk stops as soon as the cost accumulated so far
+        reaches it and returns that partial cost. When no cost term is negative
+        the partial cost is a lower bound on the total, so a candidate that
+        cannot beat `cutoff` is dropped early; a returned cost below `cutoff`
+        is always exact. Pass `cutoff` only on instances without negative
+        costs (see `_prune_is_exact`).
         """
         inst = self.inst
         jobs, setup_t, setup_c = inst.jobs, inst.setup_t, inst.setup_c
@@ -292,8 +428,7 @@ class State:
     def try_replace(self, jid: int, pos: int, cutoff: int | None = None) -> int | None:
         """Total cost after swapping rejected `jid` with the job at `pos`.
 
-        `cutoff` enables the same exact lower-bound pruning as `try_insert`
-        (see its docstring); pass it only on non-negative-cost instances.
+        `cutoff` works as in `try_insert`.
         """
         inst = self.inst
         jobs, setup_t, setup_c = inst.jobs, inst.setup_t, inst.setup_c
@@ -345,22 +480,25 @@ class State:
         self.rebuild()
 
     def remove_random(self, d: int, rng: random.Random) -> None:
-        """Remove up to `d` random scheduled jobs (the classic IG destruction)."""
+        """Reject up to `d` random scheduled jobs (the Iterated Greedy's
+        destruction). A job left late by the removals is rejected too."""
         for _ in range(min(d, len(self.order))):
             jid = self.order.pop(rng.randrange(len(self.order)))
             self.in_seq[jid] = False
             self.rej_cost += self.inst.jobs[jid].rej
-        self.rebuild()
+        self._rebuild_feasible()
 
     def remove_jobs(self, jobs: Iterable[int]) -> None:
-        """Remove a specific set of scheduled jobs (used by custom destroy operators)."""
+        """Reject the given scheduled jobs (what a custom destroy operator
+        returns). Ids that are not scheduled are ignored. A job left late by
+        the removals is rejected too."""
         drop = set(jobs)
         self.order = [j for j in self.order if j not in drop]
         for jid in drop:
-            if self.in_seq[jid]:
+            if 0 <= jid < len(self.in_seq) and self.in_seq[jid]:
                 self.in_seq[jid] = False
                 self.rej_cost += self.inst.jobs[jid].rej
-        self.rebuild()
+        self._rebuild_feasible()
 
 
 # ---------------------------------------------------------------- IG
@@ -377,6 +515,15 @@ class Result:
     evaluations: int
     elapsed: float
     log: list[tuple[int, float]] = field(default_factory=list)  # (iteration, cost)
+
+
+def _prune_is_exact(inst: Instance) -> bool:
+    """Whether cutoff pruning gives the same search as no pruning: true when
+    no cost term is negative, so that a partial cost is a lower bound. True of
+    every shipped instance; the search is the same either way, only slower
+    without it."""
+    return (all(c >= 0 for row in inst.setup_c for c in row)
+            and all(j.mode >= 0 and j.w >= 0 and j.rej >= 0 for j in inst.jobs))
 
 
 def _construct(s: State, rng: random.Random, prune: bool = False) -> int:
@@ -457,17 +604,11 @@ def solve(inst: Instance, *, seconds: float = 5.0, d: int = 2,
     t0 = time.perf_counter()
     target_deci = None if target is None else round(target * 10)
 
-    # Exact cutoff pruning is valid only when every cost that enters the
-    # objective is non-negative (setup, mode, tardiness weight, rejection): then
-    # the partial candidate cost accumulated so far can only grow, so it is a
-    # valid lower bound and a candidate that already reaches the incumbent can be
-    # abandoned. All shipped MaScLib instances qualify; anything else falls back
-    # to the byte-identical unpruned search (kill-max still applies).
-    prune = (all(c >= 0 for row in inst.setup_c for c in row)
-             and all(j.mode >= 0 and j.w >= 0 and j.rej >= 0 for j in inst.jobs))
+    if accept not in ("current", "best"):
+        raise ValueError(f'accept must be "current" or "best", not {accept!r}')
+    prune = _prune_is_exact(inst)
 
     cur = State(inst)
-    cur.rebuild()
     evals = _construct(cur, rng, prune)
     if permute:
         evals += _permute(cur, rng, prune)
@@ -501,84 +642,111 @@ def solve(inst: Instance, *, seconds: float = 5.0, d: int = 2,
 # ---------------------------------------------------------------- CLI
 
 
+def _cost(value: float) -> str:
+    """A cost in data units as the Rust CLI prints it: `800`, `25961.1`,
+    never in exponent notation."""
+    return f"{value:.1f}".removesuffix(".0")
+
+
 def _print_solution(inst: Instance, r: Result) -> None:
     """Two-line solve report, mirroring the Rust CLI's output style."""
     rate = r.evaluations / max(r.elapsed, 1e-9) / 1e3
-    print(f"{inst.name}: n={inst.n} best={r.best_cost:g} iters={r.iterations} "
+    print(f"{inst.name}: n={inst.n} best={_cost(r.best_cost)} iters={r.iterations} "
           f"evals={r.evaluations} ({rate:.0f}k evals/s) t={r.elapsed:.2f}s")
     print(f"  performed {len(r.order)} / rejected {len(r.rejected)}")
 
 
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise ValueError(text)
+    return value
+
+
+def _search_options(ap, default_seconds: float) -> None:
+    """The options `solve` and `validate` share."""
+    ap.add_argument("--seconds", type=float, default=default_seconds,
+                    help=f"time budget per run (default: {default_seconds:g})")
+    ap.add_argument("--d", type=_positive_int, default=2, help="jobs removed per destruction (default: 2)")
+    ap.add_argument("--accept", choices=["current", "best"], default="current",
+                    help="where each iteration starts from (default: current)")
+    ap.add_argument("--no-permute", action="store_true", help="skip the swap pass")
+    ap.add_argument("--seed", type=int, default=1, help="random seed (default: 1)")
+
+
+def _solve_one(args) -> None:
+    try:
+        inst = Instance.parse(args.instance)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"error: {exc}") from None
+    r = solve(inst, seconds=args.seconds, d=args.d, accept=args.accept,
+              permute=not args.no_permute, target=args.target, seed=args.seed)
+    if getattr(args, "quiet", False):
+        print(_cost(r.best_cost))
+    else:
+        _print_solution(inst, r)
+
+
 def main(argv: list[str] | None = None) -> None:
-    """Console entry point (``ig-solve``): solve one MASC CSV instance."""
+    """Console entry point (``ig-solve``): solve one MaScLib CSV instance."""
     import argparse
 
     ap = argparse.ArgumentParser(
         prog="ig-solve",
         description="Iterated Greedy for scheduling with rejection (OAS / MaScLib).")
-    ap.add_argument("instance", help="path to a MASC CSV instance (e.g. masclib/NCOS_01.csv)")
-    ap.add_argument("--seconds", type=float, default=5.0, help="time budget (default: 5)")
-    ap.add_argument("--d", type=int, default=2, help="jobs removed per destroy step (default: 2)")
-    ap.add_argument("--seed", type=int, default=1, help="RNG seed (default: 1)")
+    ap.add_argument("instance", help="path to a MaScLib CSV instance (e.g. masclib/NCOS_01.csv)")
+    _search_options(ap, 5.0)
     ap.add_argument("--target", type=float, default=None,
                     help="stop early at this cost, in data units (e.g. the best known)")
-    ap.add_argument("--no-permute", action="store_true",
-                    help="skip the scheduled/rejected swap pass")
     ap.add_argument("--quiet", action="store_true", help="print only the best cost")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    args = ap.parse_args(argv)
-
-    try:
-        inst = Instance.parse(args.instance)
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"ig-solve: {exc}") from exc
-    r = solve(inst, seconds=args.seconds, d=args.d, seed=args.seed,
-              target=args.target, permute=not args.no_permute)
-    if args.quiet:
-        print(f"{r.best_cost:g}")
-    else:
-        _print_solution(inst, r)
+    _solve_one(ap.parse_args(argv))
 
 
-def _cli() -> None:
-    """Checkout CLI (``python ig_scheduler.py``): solve + benchmark validation."""
+def _cli(argv: list[str] | None = None) -> None:
+    """Checkout CLI (``python ig_scheduler.py``): solve, and validate against
+    the best-known costs of a benchmark."""
     import argparse
     import json
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-
     sp = sub.add_parser("solve", help="solve one instance")
     sp.add_argument("instance")
-    va = sub.add_parser("validate", help="run all instances vs benchmark.json")
+    _search_options(sp, 2.0)
+    sp.add_argument("--target", type=float, default=None, help="stop early at this cost, in data units")
+    va = sub.add_parser("validate", help="run every instance of a benchmark and compare")
     va.add_argument("masclib_dir")
     va.add_argument("benchmark")
-    for p in (sp, va):
-        p.add_argument("--seconds", type=float, default=2.0)
-        p.add_argument("--d", type=int, default=2)
-        p.add_argument("--accept", choices=["current", "best"], default="current")
-        p.add_argument("--seed", type=int, default=1)
+    _search_options(va, 2.0)
 
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.cmd == "solve":
-        inst = Instance.parse(args.instance)
-        r = solve(inst, seconds=args.seconds, d=args.d, accept=args.accept, seed=args.seed)
-        _print_solution(inst, r)
-    else:
-        bench = json.loads(Path(args.benchmark).read_text())
-        hits = 0
-        for name in sorted(bench):
+        _solve_one(args)
+        return
+    try:
+        bench = json.loads(Path(args.benchmark).read_text(encoding="utf-8"))
+        cases = [(name, bench[name][1]) for name in sorted(bench)]
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        raise SystemExit(f"error: {args.benchmark}: {exc}") from None
+    hits = 0
+    for name, best_known in cases:
+        try:
             inst = Instance.parse(Path(args.masclib_dir) / f"{name}.csv")
-            best_known = bench[name][1]
-            dd = 50 if inst.n >= 500 else args.d
-            r = solve(inst, seconds=args.seconds, d=dd, accept=args.accept,
-                      permute=inst.n < 500, target=best_known, seed=args.seed)
-            gap = 100 * (r.best_cost - best_known) / best_known
-            mark = " ✓" if r.best_cost <= best_known else ""
-            hits += r.best_cost <= best_known
-            print(f"{name:<14} n={inst.n:>3} found={r.best_cost:>10g} "
-                  f"best2015={best_known:>9} gap={gap:>7.2f}%{mark}")
-        print(f"\nmatched-or-beat: {hits}/{len(bench)}")
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"error: {exc}") from None
+        # The 500-job instances are many identical jobs: as in the 2015
+        # runs, they get a larger destruction and no swap pass.
+        large = inst.n >= 500
+        r = solve(inst, seconds=args.seconds, d=50 if large else args.d, accept=args.accept,
+                  permute=not (args.no_permute or large), target=best_known, seed=args.seed)
+        found = round(r.best_cost * 10)
+        gap = 100 * (r.best_cost - best_known) / best_known
+        mark = " ✓" if found <= best_known * 10 else ""
+        hits += found <= best_known * 10
+        print(f"{name:<14} n={inst.n:>3} found={_cost(r.best_cost):>10} "
+              f"best2015={best_known:>9} gap={gap:>7.2f}%{mark}")
+    print(f"\nmatched-or-beat: {hits}/{len(cases)}")
 
 
 if __name__ == "__main__":
