@@ -1043,8 +1043,8 @@ footer a{color:var(--terra-ink)}
   .run-seedrows li { grid-template-columns: 52px 78px 62px 96px minmax(0, 1fr); }
   .run-stats li { grid-template-columns: minmax(0, 1fr) 100px minmax(0, .9fr); cursor: default; }
   .run-stats li:hover { background: transparent; }
-  /* the clock ledger: the same table shape, carrying the rate the Rust port
-     bought and the engine's own account of what each method did */
+  /* the clock ledger: the same table shape, carrying the rate and the
+     engine's own account of what each method did */
   .run-clockrows li { grid-template-columns: 12px minmax(0, 1fr) 84px 64px 78px minmax(0, 1.1fr); cursor: default; }
   .run-clockrows li:hover { background: transparent; }
   /* "wall clock" is the whole point of this table and must not be ellipsed into
@@ -1837,9 +1837,9 @@ footer a{color:var(--terra-ink)}
 
           <!-- THE CLOCK LEDGER. Folded, because the board already carries the
                two numbers a reader needs; open, it adds the third — evaluations
-               a second, the number the Rust port actually bought — beside the
-               engine's own reason each method stopped, and the accounting
-               between the six methods' time and the race's own wall clock.
+               a second — beside the engine's own reason each method stopped,
+               and the accounting between the six methods' time and the race's
+               own wall clock.
                The summary states the finding, measured, so a reader who never
                opens it still gets it. -->
           <details class="lab-fold run-fold" id="runClock">
@@ -6322,30 +6322,32 @@ function onWinResize(fn){
    #m-run — the in-browser run. It RUNS IN THIS PAGE.
 
    THE ENGINE. `docs/engine/race-worker.js` is a classic worker (this page has
-   no module system: eleven plain <script> blocks, zero imports) that fetches
+   no module system: plain <script> blocks, no imports) that fetches
    `docs/engine/ig_core.wasm` — the same Rust build the benchmark
    above was scored with, published as a fetchable file by
-   .github/workflows/deploy-studio.yml — and drives its eight `race_*` exports
+   .github/workflows/deploy-studio.yml — and drives its `race_*` exports
    round-robin over one instance CSV. Nothing is embedded and nothing is
    pre-recorded: every cost, gap, count and timing below is produced here, on
    the reader's machine, or it is an em dash.
 
-   THE PROBLEM HALF IS STILL READ FROM THE REPOSITORY. Every number in "What
-   was solved" comes from studio/src/generated/instance-stats.js (written by
+   THE PROBLEM HALF IS READ FROM THE REPOSITORY. Every number in "What
+   was solved" is copied into RUN_STATS below from
+   studio/src/generated/instance-stats.js (written by
    studio/scripts/build-instance-stats.mjs), plus the changeover-COST pair read
    from the same CSV with the same parser; the world lenses, the published
    records and the instance labels come from studio/src/data/catalog.js.
+   studio/tests/homepage/race-worker.test.mjs fails if a figure or a record in
+   the copy drifts from its source.
 
    TWO CURRENCIES, AND ONLY ONE OF THEM REPRODUCES. The evaluation budget is
    the section's unit because it is machine-independent: the same file, seed and
    budget give the same counts on any laptop. Wall clock does not, so it is the
    SECOND readout everywhere it appears — under the count on the board, behind a
    fold in the ledger, and never without the words that say whose machine it is.
-   It is worth printing at all only because of the Rust port: five of these six
-   methods used to be JavaScript and one WebAssembly, so a wall-clock comparison
-   between them measured the language. One engine, one objective, six racers —
-   `race-worker.js` times each racer around its own `race_step` calls, one clock,
-   the same start and stop points for all six.
+   It is worth printing because the six methods are one engine behind one
+   objective, so a wall-clock comparison between them measures the algorithm,
+   not a language: `race-worker.js` times each racer around its own
+   `race_step` calls, one clock, the same start and stop points for all six.
 
    HONEST GAPS, kept as gaps. The race exports one total cost per method, not a
    split, so the four objective terms are named and never priced here. It does
@@ -6848,9 +6850,8 @@ function onWinResize(fn){
     if (ms === null || ms === undefined || !isFinite(ms)) return DASH;
     return ms < 9.95 ? fmt(Math.round(ms * 10) / 10) + " ms" : fmtMs(ms);
   }
-  /* Evaluations a second — the number the Rust port bought, and the one number
-     here that is stable in RATIO between methods even when the absolute times
-     are not. Left blank, never guessed, below a floor: a method that ran for a
+  /* Evaluations a second — the one number here that is stable in RATIO
+     between methods even when the absolute times are not. Left blank, never guessed, below a floor: a method that ran for a
      millisecond is measured mostly on the engine warming up (the wasm memory
      grows once mid-race) and on a clock the browser deliberately blunts.
      Measured on this build: greedy's whole construction is 0.4–0.9 ms, so it is
@@ -7311,10 +7312,9 @@ function onWinResize(fn){
 
   /* ============================================================
      2 · THE CONSOLE — a rail of labelled fields
-     The four settable things used to be inline <select>s inside one sentence.
-     They are .lab-field selects in a .lab-console now, the same cockpit
-     #demo-race uses; the world left the control set entirely and is chosen by
-     picking a shop above them. The selects are static markup, so nothing is
+     The four settable things are .lab-field selects in a .lab-console, the
+     same cockpit #demo-race uses; the world is not one of them: it is chosen
+     by picking a shop above them. The selects are static markup, so nothing is
      rebuilt on a language change and the field a reader is using is never
      pulled out from under them — only the option lists are refilled.
      ============================================================ */
@@ -7631,17 +7631,14 @@ function onWinResize(fn){
   /* ============================================================
      4b · THE CLOCK LEDGER — the third number, and the arithmetic
      ============================================================
-     WHY A PER-METHOD CLOCK IS ONLY NOW WORTH PRINTING. Until the Rust port,
-     five of these six methods were JavaScript and one was WebAssembly, so any
-     wall-clock comparison measured the LANGUAGE rather than the algorithm —
-     which is exactly why this section counts in evaluations. All six are the
-     same engine behind one objective now, and that is what makes a millisecond
-     comparable between them. It is still the second currency: an evaluation
-     count is the same number on every machine and a millisecond is not.
+     WHY A PER-METHOD CLOCK IS WORTH PRINTING. All six methods are the same
+     engine behind one objective, so a millisecond is comparable between them:
+     the difference is the algorithm, not the language it is written in. It is
+     still the second currency: an evaluation count is the same number on every
+     machine and a millisecond is not.
 
      Folded, because the board already carries both numbers. Open, it adds the
-     rate — the thing the port actually bought — the engine's own reason each
-     method stopped, and the arithmetic between the six clocks and the race's
+     rate, the engine's own reason each method stopped, and the arithmetic between the six clocks and the race's
      own, so the page's overhead is stated instead of hiding inside a method. */
   function renderClock() {
     var head = '<li class="run-head"><span></span><span>' + esc(L("method")) +
@@ -8044,7 +8041,7 @@ function onWinResize(fn){
         : fmt(Math.round(lastAt)) + " · " + Math.round(100 * lastAt / S.budget) + "% " + L("of the budget")) +
       /* THIS METHOD'S clock, not the race's. The worker times each racer around
          its own race_step calls, so this block — "the search that produced it" —
-         no longer answers with the other five methods' time included. */
+         answers with this method's time alone, never the other five's. */
       readout(L("wall clock, this machine"), R.ms ? fmtSpan(R.ms[sel]) : DASH) +
       readout(L("evaluations/s"), R.evals && R.ms ? fmtRate(R.evals[sel], R.ms[sel]) : DASH);
     el("runSearchParams").innerHTML = readout(L("destroy size"), "d = 2") +
@@ -8052,8 +8049,8 @@ function onWinResize(fn){
       readout(L("pairwise exchange"), L("on")) + readout(L("budget"), fmt(S.budget)) +
       readout(L("Read at"), fmt(S.rung));
     /* The race runs one configuration at every size. The benchmarked CLI does
-       not: engine/src/main.rs:58-67 switches to d = 50 and turns the pairwise
-       exchange off at n >= 500. Where that matters, the caption says so rather
+       not: `ig validate` (engine/src/main.rs) switches to d = 50 and turns the
+       pairwise exchange off at n >= 500. Where that matters, the caption says so rather
        than letting the reader assume this is the method at its best. */
     el("runParamCap").textContent = D()[N] >= 500
       ? B("the settings this race uses · the benchmarked command line switches to d = 50 with no pairwise exchange at 500 orders and up, so this is the page's configuration, not the method's best one at this size",
