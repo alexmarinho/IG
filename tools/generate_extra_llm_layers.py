@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Generate .llm.json semantic layers for the eight extra scenario domains.
+"""Generate .llm.json semantic layers for the domains of gen_extra_scenarios.py.
 
 Deterministic, stdlib-only. Same schema as generate_llm_layers.py outputs
-(instance, source, domain, summary, reading, parts, models, jobs).
-Reads CSVs from masclib-domains and writes next to this script.
+(instance, source, domain, summary, reading, parts, models, jobs). Reads CSVs
+from masclib-domains/ and writes to masclib-llm/.
+
+    python3 tools/generate_extra_llm_layers.py          # coffee and brewery, as committed
+    python3 tools/generate_extra_llm_layers.py all      # every domain; run
+                                                        # gen_extra_scenarios.py all first
 """
 import csv, json, os, statistics
 from collections import defaultdict
 
-CSV_DIR = "/mnt/agents/work/repo/masclib-domains"
-OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CSV_DIR = os.path.join(ROOT, "masclib-domains")
+OUT_DIR = os.path.join(ROOT, "masclib-llm")
+#: The domains whose CSVs masclib-domains/ commits.
+SHIPPED = ("coffee", "brewery")
 
 # Per-domain semantics: labels come from tools/gen_extra_scenarios.py registry.
 DOMAINS = {
@@ -150,7 +157,10 @@ def build(domain_key, instance):
 
 def main():
     import sys
-    selected = [a for a in sys.argv[1:] if a in DOMAINS] or list(DOMAINS)
+    if sys.argv[1:] == ["all"]:
+        selected = list(DOMAINS)
+    else:
+        selected = [a for a in sys.argv[1:] if a in DOMAINS] or list(SHIPPED)
     made = []
     for domain_key in selected:
         for tag, n in (("S", 45), ("M", 90), ("L", 180)):

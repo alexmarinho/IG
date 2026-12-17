@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Gera instâncias GPU/LLM no formato MaScLib — o problema da monografia
-renomeado para 2026: uma GPU servindo vários modelos.
+"""Generate GPU/LLM instances in MaScLib format: the same single-machine
+problem, read as one GPU serving several models.
 
-Mapeamento (OAS → fila de inferência):
-  família            → modelo (carregar o modelo = setup; mesmo modelo = 0)
-  setup time/cost    → tempo de load do modelo / GPU-segundos gastos no load
-  job                → request (ou micro-lote) de inferência
-  release date       → chegada do request na fila
-  processing time    → tempo de inferência
-  due date + w       → SLO da classe (interativo/padrão/batch) + multa por s de atraso
-  custo de rejeição  → preço de mandar o request para a API de nuvem
-  mode cost          → custo marginal de rodar local (energia/desgaste)
+Mapping (order acceptance and scheduling -> inference queue):
+  family             -> model (loading a model is the setup; same model = 0)
+  setup time/cost    -> model load time / GPU-seconds spent loading
+  job                -> an inference request (or micro-batch)
+  release date       -> the request's arrival in the queue
+  processing time    -> inference time
+  due date + w       -> the class SLO (interactive/standard/batch) + penalty per second late
+  rejection cost     -> the price of sending the request to a cloud API
+  mode cost          -> marginal cost of running locally (energy/wear)
 
-Unidades: tempo em segundos; dinheiro em "créditos" (1 crédito ≈ $0,0001),
-com granularidade 0,1 — compatível com os pesos fracionários do MaScLib.
+Units: time in seconds; money in "credits" (1 credit ~ $0.0001), at 0.1
+granularity, like MaScLib's fractional weights.
 
-Uso: python tools/gen_gpu_instances.py   (escreve em masclib-gpu/)
+Usage: python tools/gen_gpu_instances.py   (writes masclib-gpu/)
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "masclib-gpu"
 
-# modelos: (nome, load_s, classe de tamanho)
+# models: (name, load seconds, size class)
 MODELS = [
     ("qwen-7b", 8, "s"),
     ("llama-8b", 9, "s"),
@@ -32,19 +32,19 @@ MODELS = [
     ("qwen-32b", 30, "m"),
     ("sdxl-img", 15, "s"),
 ]
-GPU_CREDIT_PER_S = 0.5  # custo marginal local (energia + desgaste + oportunidade)
+GPU_CREDIT_PER_S = 0.5  # local marginal cost (energy + wear + opportunity)
 
-# classes de SLO: (nome, prazo s, multa créditos/s de atraso, share)
+# SLO classes: (name, deadline in s, penalty in credits per second late, share)
 SLO = [("interactive", 25, 6.0, 0.45), ("standard", 120, 1.5, 0.40), ("batch", 900, 0.2, 0.15)]
 
-# preço na nuvem por classe de tamanho do modelo (créditos por request)
+# cloud price by model size class (credits per request)
 CLOUD = {"s": (30, 90), "m": (140, 420)}
 
 
 def gen(name: str, n: int, seed: int, burst: bool, horizon: int) -> str:
     rng = random.Random(seed)
     nm = len(MODELS)
-    cold = nm  # estado inicial: GPU vazia
+    cold = nm  # initial state: nothing loaded
 
     def pick_slo():
         r, acc = rng.random(), 0.0
@@ -58,7 +58,7 @@ def gen(name: str, n: int, seed: int, burst: bool, horizon: int) -> str:
     t = 0.0
     for i in range(n):
         if burst and rng.random() < 0.25:
-            t += rng.uniform(20, 90)   # vale entre rajadas
+            t += rng.uniform(20, 90)   # lull between bursts
         else:
             t += rng.expovariate(n / (horizon * 0.55))
         fam = rng.choices(range(nm), weights=[30, 25, 18, 12, 15])[0]
@@ -87,7 +87,7 @@ def gen(name: str, n: int, seed: int, burst: bool, horizon: int) -> str:
     L.append("")
     L.append("SETUP_MATRIX|NAMES,SETUP_MATRIX_ID,FROM_STATE,TO_STATE,SETUP_TIME,SETUP_COST")
     L.append("SETUP_MATRIX|TYPES,int,int,int,int,float")
-    for f in range(nm + 1):  # inclui o estado frio
+    for f in range(nm + 1):  # includes the cold state
         for g in range(nm):
             if f == g:
                 st = 0
@@ -120,7 +120,7 @@ def main() -> None:
     ]
     for name, n, seed, burst, horizon in specs:
         (OUT / f"{name}.csv").write_text(gen(name, n, seed, burst, horizon))
-        print(f"{name}: {n} requests, horizonte {horizon}s")
+        print(f"{name}: {n} requests, horizon {horizon}s")
 
 
 if __name__ == "__main__":

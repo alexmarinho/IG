@@ -56,14 +56,14 @@ exact CSV files with only the Python standard library:
 
 ```sh
 python3 tools/gen_domain_instances.py                 # kitchen and surgery
-python3 tools/gen_extra_scenarios.py coffee brewery   # roastery and brewery
+python3 tools/gen_extra_scenarios.py                  # roastery and brewery
 python3 tools/gen_print3d_instances.py                # 3D print farm
 ```
 
 `gen_extra_scenarios.py` also registers six more domains (bakery, dental milling
 lab, laser cutting, industrial laundry, podcast and video studio, clinical
-testing lab) whose CSVs are not committed. Run it with
-no arguments only if you mean to add them.
+testing lab) whose CSVs are not committed; `gen_extra_scenarios.py all` writes
+them too.
 
 The generated CSVs remain ordinary MaScLib 1.0 files and can be parsed by the
 Rust engine, the Python package, and the browser WASM engine without a special

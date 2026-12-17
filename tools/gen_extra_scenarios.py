@@ -7,7 +7,9 @@ tardiness, execution and rejection costs. One configurable generator, one
 domain registry — easier to extend than one script per domain.
 
 Usage:
-    python3 tools/gen_extra_scenarios.py
+    python3 tools/gen_extra_scenarios.py            # coffee and brewery, as committed
+    python3 tools/gen_extra_scenarios.py all        # every registered domain
+    python3 tools/gen_extra_scenarios.py bakery     # one domain by key
 """
 from __future__ import annotations
 
@@ -40,6 +42,8 @@ class Job:
 # release(rng, index, spec, horizon) -> minute
 # ----------------------------------------------------------------------------
 DOMAINS = {}
+#: The domains whose CSVs masclib-domains/ commits and the Studio shows.
+SHIPPED = ("coffee", "brewery")
 
 
 def domain(key, label, families, classes, cost_rate, fixed, setup_rules,
@@ -370,7 +374,12 @@ def render(domain_key, size_tag, n, seed):
 def main() -> None:
     import sys
     OUT.mkdir(exist_ok=True)
-    selected = [a for a in sys.argv[1:] if a in DOMAINS] or list(DOMAINS)
+    # With no arguments, regenerate what the repository ships; "all" adds the
+    # registered domains whose CSVs are not committed.
+    if sys.argv[1:] == ["all"]:
+        selected = list(DOMAINS)
+    else:
+        selected = [a for a in sys.argv[1:] if a in DOMAINS] or list(SHIPPED)
     for domain_key in selected:
         for k, (size_tag, n) in enumerate(SIZES):
             seed = 9100 + 17 * list(DOMAINS).index(domain_key) + k
