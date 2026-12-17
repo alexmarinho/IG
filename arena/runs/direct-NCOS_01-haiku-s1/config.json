@@ -1,0 +1,9 @@
+{
+ "mode": "direct",
+ "instance": "masclib/NCOS_01.csv",
+ "model": "haiku",
+ "seed": 1,
+ "steps": 10,
+ "k": 8,
+ "created": 1797540341.2464619
+}

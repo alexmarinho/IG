@@ -1,0 +1,380 @@
+{
+ "direct-NCOS_15-fable-s1": {
+  "tokens": 62958,
+  "tool_uses": 3,
+  "agent_ms": 30124,
+  "note": "pilot: first call failed on the brief's argument-order bug (fixed before the campaign)"
+ },
+ "guided-GPU_RUSH_60-fable-s1": {
+  "tokens": 163990,
+  "tool_uses": 28,
+  "agent_ms": 596515,
+  "note": "pilot: two calls failed on the brief's argument-order bug (fixed before the campaign)"
+ },
+ "direct-NCOS_01-fable-s1": {
+  "tokens": 59532,
+  "tool_uses": 2,
+  "agent_ms": 11900,
+  "note": ""
+ },
+ "direct-NCOS_11-fable-s1": {
+  "tokens": 61724,
+  "tool_uses": 2,
+  "agent_ms": 25758,
+  "note": ""
+ },
+ "direct-STC_NCOS_15-fable-s1": {
+  "tokens": 78695,
+  "tool_uses": 4,
+  "agent_ms": 175854,
+  "note": ""
+ },
+ "direct-GPU_RUSH_60-fable-s1": {
+  "tokens": 109397,
+  "tool_uses": 5,
+  "agent_ms": 424325,
+  "note": ""
+ },
+ "direct-NCOS_31-fable-s1": {
+  "tokens": 77754,
+  "tool_uses": 2,
+  "agent_ms": 162932,
+  "note": ""
+ },
+ "direct-STC_NCOS_31-fable-s1": {
+  "tokens": 77462,
+  "tool_uses": 2,
+  "agent_ms": 124440,
+  "note": ""
+ },
+ "guided-STC_NCOS_15-fable-s1": {
+  "tokens": 114003,
+  "tool_uses": 27,
+  "agent_ms": 316755,
+  "note": ""
+ },
+ "guided-NCOS_31-fable-s1": {
+  "tokens": 181304,
+  "tool_uses": 25,
+  "agent_ms": 757590,
+  "note": ""
+ },
+ "guided-STC_NCOS_31-fable-s1": {
+  "tokens": 142161,
+  "tool_uses": 12,
+  "agent_ms": 529322,
+  "note": ""
+ },
+ "codegen-fable-s1": {
+  "tokens": 76814,
+  "tool_uses": 2,
+  "agent_ms": 181919,
+  "note": ""
+ },
+ "codegen-fable-s2": {
+  "tokens": 69232,
+  "tool_uses": 2,
+  "agent_ms": 103451,
+  "note": ""
+ },
+ "direct-NCOS_01-opus-s1": {
+  "tokens": 60111,
+  "tool_uses": 2,
+  "agent_ms": 14266,
+  "note": ""
+ },
+ "direct-NCOS_11-opus-s1": {
+  "tokens": 65160,
+  "tool_uses": 2,
+  "agent_ms": 51947,
+  "note": ""
+ },
+ "direct-NCOS_15-opus-s1": {
+  "tokens": 65195,
+  "tool_uses": 2,
+  "agent_ms": 45243,
+  "note": ""
+ },
+ "direct-STC_NCOS_15-opus-s1": {
+  "tokens": 131520,
+  "tool_uses": 3,
+  "agent_ms": 616262,
+  "note": ""
+ },
+ "direct-GPU_RUSH_60-opus-s1": {
+  "tokens": 260016,
+  "tool_uses": 11,
+  "agent_ms": 1578207,
+  "note": ""
+ },
+ "direct-NCOS_31-opus-s1": {
+  "tokens": 108304,
+  "tool_uses": 2,
+  "agent_ms": 399870,
+  "note": ""
+ },
+ "direct-STC_NCOS_31-opus-s1": {
+  "tokens": 95216,
+  "tool_uses": 2,
+  "agent_ms": 246151,
+  "note": ""
+ },
+ "guided-STC_NCOS_15-opus-s1": {
+  "tokens": 184076,
+  "tool_uses": 26,
+  "agent_ms": 896172,
+  "note": ""
+ },
+ "guided-GPU_RUSH_60-opus-s1": {
+  "tokens": 373472,
+  "tool_uses": 26,
+  "agent_ms": 2218761,
+  "note": ""
+ },
+ "guided-NCOS_31-opus-s1": {
+  "tokens": 287740,
+  "tool_uses": 10,
+  "agent_ms": 1855749,
+  "note": ""
+ },
+ "guided-STC_NCOS_31-opus-s1": {
+  "tokens": 271835,
+  "tool_uses": 9,
+  "agent_ms": 1561414,
+  "note": ""
+ },
+ "codegen-opus-s1": {
+  "tokens": 153782,
+  "tool_uses": 2,
+  "agent_ms": 818395,
+  "note": ""
+ },
+ "codegen-opus-s2": {
+  "tokens": 85625,
+  "tool_uses": 2,
+  "agent_ms": 1327567,
+  "note": ""
+ },
+ "direct-NCOS_41-opus-s1": {
+  "tokens": 330956,
+  "tool_uses": 11,
+  "agent_ms": 3239330,
+  "note": ""
+ },
+ "direct-NCOS_41a-opus-s1": {
+  "tokens": 340471,
+  "tool_uses": 11,
+  "agent_ms": 2238028,
+  "note": ""
+ },
+ "direct-STC_NCOS_41a-opus-s1": {
+  "tokens": 248757,
+  "tool_uses": 5,
+  "agent_ms": 1515617,
+  "note": ""
+ },
+ "direct-NCOS_61-opus-s1": {
+  "tokens": 113610,
+  "tool_uses": 2,
+  "agent_ms": 162404,
+  "note": ""
+ },
+ "direct-STC_NCOS_51-opus-s1": {
+  "tokens": 130409,
+  "tool_uses": 3,
+  "agent_ms": 454990,
+  "note": ""
+ },
+ "guided-NCOS_41-opus-s1": {
+  "tokens": 68441,
+  "tool_uses": 26,
+  "agent_ms": 2351517,
+  "note": ""
+ },
+ "guided-STC_NCOS_41a-opus-s1": {
+  "tokens": 325866,
+  "tool_uses": 26,
+  "agent_ms": 1750090,
+  "note": ""
+ },
+ "direct-NCOS_01-sonnet-s1": {
+  "tokens": 59611,
+  "tool_uses": 2,
+  "agent_ms": 12212,
+  "note": ""
+ },
+ "direct-NCOS_11-sonnet-s1": {
+  "tokens": 62182,
+  "tool_uses": 2,
+  "agent_ms": 24031,
+  "note": ""
+ },
+ "direct-NCOS_15-sonnet-s1": {
+  "tokens": 64168,
+  "tool_uses": 3,
+  "agent_ms": 25179,
+  "note": ""
+ },
+ "direct-STC_NCOS_15-sonnet-s1": {
+  "tokens": 90771,
+  "tool_uses": 7,
+  "agent_ms": 191005,
+  "note": ""
+ },
+ "direct-GPU_RUSH_60-sonnet-s1": {
+  "tokens": 114712,
+  "tool_uses": 11,
+  "agent_ms": 283786,
+  "note": ""
+ },
+ "direct-NCOS_31-sonnet-s1": {
+  "tokens": 114247,
+  "tool_uses": 4,
+  "agent_ms": 359769,
+  "note": ""
+ },
+ "direct-STC_NCOS_31-sonnet-s1": {
+  "tokens": 102485,
+  "tool_uses": 4,
+  "agent_ms": 240892,
+  "note": ""
+ },
+ "guided-STC_NCOS_15-sonnet-s1": {
+  "tokens": 94214,
+  "tool_uses": 13,
+  "agent_ms": 192050,
+  "note": ""
+ },
+ "guided-GPU_RUSH_60-sonnet-s1": {
+  "tokens": 124320,
+  "tool_uses": 26,
+  "agent_ms": 111141,
+  "note": ""
+ },
+ "guided-NCOS_31-sonnet-s1": {
+  "tokens": 154210,
+  "tool_uses": 26,
+  "agent_ms": 272906,
+  "note": ""
+ },
+ "guided-STC_NCOS_31-sonnet-s1": {
+  "tokens": 223689,
+  "tool_uses": 26,
+  "agent_ms": 696813,
+  "note": ""
+ },
+ "codegen-sonnet-s1": {
+  "tokens": 62342,
+  "tool_uses": 2,
+  "agent_ms": 29368,
+  "note": ""
+ },
+ "codegen-sonnet-s2": {
+  "tokens": 64268,
+  "tool_uses": 2,
+  "agent_ms": 42771,
+  "note": ""
+ },
+ "direct-NCOS_41-opus-s2": {
+  "tokens": 263527,
+  "tool_uses": 5,
+  "agent_ms": 2778555,
+  "note": ""
+ },
+ "direct-NCOS_41a-opus-s2": {
+  "tokens": 349410,
+  "tool_uses": 11,
+  "agent_ms": 2243457,
+  "note": ""
+ },
+ "direct-NCOS_61a-opus-s1": {
+  "tokens": 107933,
+  "tool_uses": 2,
+  "agent_ms": 142683,
+  "note": ""
+ },
+ "direct-STC_NCOS_51a-opus-s1": {
+  "tokens": 140883,
+  "tool_uses": 3,
+  "agent_ms": 537128,
+  "note": ""
+ },
+ "direct-NCOS_01-haiku-s1": {
+  "tokens": 61311,
+  "tool_uses": 2,
+  "agent_ms": 14226,
+  "note": ""
+ },
+ "direct-NCOS_11-haiku-s1": {
+  "tokens": 66169,
+  "tool_uses": 2,
+  "agent_ms": 31858,
+  "note": ""
+ },
+ "direct-NCOS_15-haiku-s1": {
+  "tokens": 66906,
+  "tool_uses": 2,
+  "agent_ms": 32662,
+  "note": ""
+ },
+ "direct-STC_NCOS_15-haiku-s1": {
+  "tokens": 147836,
+  "tool_uses": 12,
+  "agent_ms": 347028,
+  "note": "one tool call more than the oracle logged (content unknown); no final report"
+ },
+ "direct-GPU_RUSH_60-haiku-s1": {
+  "tokens": 166452,
+  "tool_uses": 5,
+  "agent_ms": 423912,
+  "note": "protocol breach: one call to an environment-documentation tool (self-reported)"
+ },
+ "direct-NCOS_31-haiku-s1": {
+  "tokens": 137205,
+  "tool_uses": 11,
+  "agent_ms": 220423,
+  "note": ""
+ },
+ "direct-STC_NCOS_31-haiku-s1": {
+  "tokens": 151360,
+  "tool_uses": 5,
+  "agent_ms": 335825,
+  "note": ""
+ },
+ "guided-STC_NCOS_15-haiku-s1": {
+  "tokens": 102964,
+  "tool_uses": 27,
+  "agent_ms": 99741,
+  "note": "one tool call more than the oracle logged (content unknown); no final report"
+ },
+ "guided-GPU_RUSH_60-haiku-s1": {
+  "tokens": 140943,
+  "tool_uses": 26,
+  "agent_ms": 138193,
+  "note": ""
+ },
+ "guided-NCOS_31-haiku-s1": {
+  "tokens": 147423,
+  "tool_uses": 26,
+  "agent_ms": 128560,
+  "note": ""
+ },
+ "guided-STC_NCOS_31-haiku-s1": {
+  "tokens": 152485,
+  "tool_uses": 27,
+  "agent_ms": 96210,
+  "note": "one tool call more than the oracle logged (content unknown); no final report"
+ },
+ "codegen-haiku-s1": {
+  "tokens": 64875,
+  "tool_uses": 2,
+  "agent_ms": 28395,
+  "note": ""
+ },
+ "codegen-haiku-s2": {
+  "tokens": 64529,
+  "tool_uses": 3,
+  "agent_ms": 31746,
+  "note": "protocol breach: one extra call to a messaging tool"
+ }
+}

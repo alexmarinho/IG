@@ -195,4 +195,109 @@ The [GPU/LLM instances](masclib-gpu/) had no published values — these are the 
 |---|---|---|---|
 | `GPU_CALM_40` | **378.5** | 3/3 | all 40 requests served locally — likely optimal |
 | `GPU_RUSH_60` | **1,077** | best of 3 (1,077–1,083) | burst traffic; several requests routed to the cloud |
-| `GPU_HEAVY_120` | **2,133.5** | best of 3 (2,133.5–2,194.7) | widest seed variance — the most open record The [LLM manifests](masclib-llm/) keep the best-knowns of the 44 original MaScLib instances valid under the LLM reading. Bring your own heuristic: entry points in [masclib-llm/README.md](masclib-llm/README.md#test-your-own-heuristics).
+| `GPU_HEAVY_120` | **2,133.5** | best of 3 (2,133.5–2,194.7) | widest seed variance — the most open record |
+
+The [LLM manifests](masclib-llm/) keep the best-knowns of the 44 original MaScLib instances valid under the LLM reading. Bring your own heuristic: entry points in [masclib-llm/README.md](masclib-llm/README.md#test-your-own-heuristics).
+
+## The arena: metaheuristics vs. language models
+
+The factory asked whether a language model can *write* a better operator. [`arena/`](arena/) asks the blunter question: put the model in the optimizer's seat and race it against the metaheuristics on the same instances. Four Claude models — Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 — took part in December 2026, in three modes and 63 runs, about 8.6 million model tokens in all. A model's only tool is an oracle that prices schedules exactly and logs every call; the call log is audited against the agent's own tool count, and every prompt, call and schedule is kept in [`arena/runs/`](arena/runs/). Rules, caveats and how to reproduce: [`arena/README.md`](arena/README.md).
+
+**Reference values** are the published 2015 best-knowns (`benchmark.json`), or this repository's record where lower (`NCOS_31` 9,420; `GPU_RUSH_60` 1,077, which has no published value). **Metaheuristics** are the six methods of the engine's race module — greedy, descent, tabu, tabu with diversification, the memetic AMA, and the Iterated Greedy (d = 2, accept-current, permutation pass) — each run 10 s on one core with seeds 1–3 (`engine/examples/race_trace.rs`); a metaheuristic cell is the median of the three seeds, "best of 6" the best method's median. **Models**: all four ran the seven instances up to 75 jobs; the seven larger ones were run with Opus only. One run per model and instance (two for Opus on `NCOS_41` and `NCOS_41a`); a model cell is its best run. ★ below the reference, ✓ equal to it.
+
+### Direct: the model is the optimizer
+
+The model proposes complete schedules — up to 8 per step, 10 steps — and gets back the exact cost of each and a per-job timeline of the step's best. It never sees a best-known value, and is told to use the whole budget unless it is certain it has reached the optimum.
+
+| instance | n | best known | Iterated Greedy, 10 s | best of 6 metaheuristics, 10 s | Opus 5.5 | Fable 5.2 | Sonnet 5.5 | Haiku 5.5 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `NCOS_01` | 8 | 800 | 800 ✓ | 800 ✓ | 800 ✓ | 800 ✓ | 800 ✓ | 800 ✓ |
+| `NCOS_11` | 20 | 2,022 | 2,022 ✓ | 2,022 ✓ | 2,022 ✓ | 2,022 ✓ | 2,022 ✓ | 2,022 ✓ |
+| `NCOS_15` | 30 | 3,052 | 3,052 ✓ | 3,052 ✓ | 3,052 ✓ | 3,052 ✓ | 3,052 ✓ | 3,052 ✓ |
+| `STC_NCOS_15` | 30 | 17,611 | 17,611 ✓ | 17,611 ✓ | 17,799 (+1.07%) | 17,799 (+1.07%) | 19,620 (+11.41%) | 17,884 (+1.55%) |
+| `GPU_RUSH_60` | 60 | 1,077 | 1,096.5 (+1.81%) | 1,077 ✓ | 1,077 ✓ | 1,078.5 (+0.14%) | 1,247.5 (+15.83%) | 1,239.5 (+15.09%) |
+| `NCOS_31` | 75 | 9,420 | 9,420 ✓ | 9,420 ✓ | 9,420 ✓ | 9,420 ✓ | 9,420 ✓ | 11,970 (+27.07%) |
+| `STC_NCOS_31` | 75 | 6,615 | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ |
+| `NCOS_41` | 90 | 13,484 | 13,618 (+0.99%) | 13,618 (+0.99%) | 13,483 (-0.01%) ★ | – | – | – |
+| `NCOS_41a` | 90 | 10,539 | 10,566 (+0.26%) | 10,548 (+0.09%) | 10,536 (-0.03%) ★ | – | – | – |
+| `STC_NCOS_41a` | 90 | 18,579 | 19,259 (+3.66%) | 18,648 (+0.37%) | 18,582 (+0.02%) | – | – | – |
+| `STC_NCOS_51` | 200 | 139,675 | 202,585 (+45.04%) | 197,375 (+41.31%) | 139,675 ✓ | – | – | – |
+| `STC_NCOS_51a` | 200 | 148,230 | 210,970 (+42.33%) | 179,760 (+21.27%) | 148,230 ✓ | – | – | – |
+| `NCOS_61` | 500 | 1,269,365 | 1,269,365 ✓ | 1,269,365 ✓ | 1,269,365 ✓ | – | – | – |
+| `NCOS_61a` | 500 | 1,485,232 | 1,485,623 (+0.03%) | 1,485,232 ✓ | 1,485,232 ✓ | – | – | – |
+
+**Up to 75 jobs, reasoning alone is mostly enough.** Opus matched the reference on 6 of the 7 small instances, Fable and Sonnet on 5, Haiku on 4 — often in the very first proposal, with a written argument for why the schedule could not be improved. **Above that size the picture turns.** On `STC_NCOS_51` and `STC_NCOS_51a` (200 jobs drawn from a few families of near-identical jobs) Opus wrote down the best-known schedule in its first step, while all six metaheuristics stall 21–50% above it at 10 s; only the adaptive ramp above closes that gap, in 90 s. On the 500-job `NCOS_61` and `NCOS_61a` its very first schedule was the reference.
+
+### Two new best-known values
+
+Of the five instances the engine's own scorecard still lists as open, Opus beat the published value on two and matched it on two (`NCOS_61`, `NCOS_61a`):
+
+| Instance | 2015 best known | Found by | Found | Gap | Iterated Greedy, 600 s, seeds 1–3 |
+|---|---|---|---|---|---|
+| `NCOS_41` | 13,484 | Opus 5.5, direct, step 3 of 10 | **13,483** | −0.01% | 13,530 · 13,524 · 13,518 (best +0.25%) |
+| `NCOS_41a` | 10,539 | Opus 5.5, direct, first step | **10,536** | −0.03% | 10,559 · 10,555 · 10,549 (best +0.09%) |
+
+The margins are one and three units, but they are below anything published, so they cannot have been recalled, and they sit on instances where this engine has not reached the published value in any documented run: `ig solve <instance> --seconds 600 --seed <s>` ends 0.09–0.25% above it after about three billion evaluations per run. Both schedules are in [`arena/results/records.json`](arena/results/records.json); the Python reference and the Rust engine (`engine/examples/reprice.rs`) price them to the deci-unit, and CI re-prices them on every push. Iterated Greedy warm-started from each (`arena/polish.py`, 60 s × 3 seeds) found nothing cheaper. (The chart's grey lines are three further 600-second runs, of the race module's Iterated Greedy; they end at 13,519–13,529.)
+
+**The fifth, `STC_NCOS_41a`, fell to the pair.** Opus's best schedule there is 18,582, 0.02% above the published 18,579. Handed to the Iterated Greedy as a starting point (`arena/polish.py`: the Python reference, d = 2, 60 s), it reached 18,579 exactly in two of three seeds, after 0.1 s and 1.4 s — on the instance where the engine alone ends 2.44% above the published value after 45 s × 3 seeds. With that, every instance in the scorecard has now been matched or beaten by the engine, the model, or the two together.
+
+![NCOS_41: best cost against time, Opus 5.5 versus the Iterated Greedy](docs/assets/arena-ncos41-clock.svg)
+
+### The clock
+
+The other side of the ledger. The table below sets the best value any model reached against the time the model took (agent wall-clock: thinking, tool calls and service latency) and the time the Iterated Greedy needs to reach the same value (median over seeds 1–3; Rust, one core; 600 s traces for `NCOS_41`, 10 s elsewhere).
+
+| instance | LLM value | LLM wall-clock | Iterated Greedy reaches it in (median of 3) |
+|---|---:|---:|---:|
+| `NCOS_01` | 800 | 0.1 min | 3 µs |
+| `NCOS_11` | 2,022 | 0.2 min | 346 µs |
+| `NCOS_15` | 3,052 | 0.3 min | 436 µs |
+| `STC_NCOS_15` | 17,799 | 2.8 min | 328 µs |
+| `GPU_RUSH_60` | 1,077 | 26.2 min | not in 10 s (0/3 runs) |
+| `NCOS_31` | 9,420 | 2.4 min | 1.4 s |
+| `STC_NCOS_31` | 6,615 | 1.9 min | 20 ms |
+| `NCOS_41` | 13,483 | 53.9 min | not in 600 s (0/3 runs) |
+| `NCOS_41a` | 10,536 | 37.3 min | not in 10 s (0/3 runs) |
+| `STC_NCOS_41a` | 18,582 | 25.1 min | not in 10 s (0/3 runs) |
+| `STC_NCOS_51` | 139,675 | 7.4 min | not in 10 s (0/3 runs) |
+| `STC_NCOS_51a` | 148,230 | 8.5 min | not in 10 s (0/3 runs) |
+| `NCOS_61` | 1,269,365 | 2.3 min | 3.1 s |
+| `NCOS_61a` | 1,485,232 | 1.7 min | not in 10 s (0/3 runs) |
+
+On the small instances the Iterated Greedy reaches the model's value in microseconds to a second and a half, against minutes for the model — except `GPU_RUSH_60`, where its 10-second race configuration never reaches 1,077 (tabu with diversification and the AMA do). From 90 jobs up it is the other way round: on six of those seven instances the Iterated Greedy does not reach the model's value within its budget (the exception is `NCOS_61`, 3.1 s). The model's minutes buy something exactly where the local search stalls.
+
+### Guided: the model steers the Iterated Greedy
+
+Here the model replaces one thing — random destruction. Each of 25 iterations it picks which 1–8 scheduled jobs to remove; the engine repairs greedily exactly as `python/ig_scheduler.py` does and keeps the result as the current schedule, starting from the engine's own construction (seed 1). The baseline is the same loop with random destruction: 400 replicates from the same start for each d ∈ {2, 3, 4, 6, 8}, best d shown. In brackets: the share of random runs that ended at or below the model's value.
+
+| instance | random destruction, 25 iterations: median [10–90%] | Opus 5.5 | Fable 5.2 | Sonnet 5.5 | Haiku 5.5 |
+|---|---:|---:|---:|---:|---:|
+| `GPU_RUSH_60` | 1,308.5 [1,245.5–1,377.5], d=8 | 1,078.5 (0%) | 1,104 (0%) | 1,255 (14%) | 1,316.5 (57%) |
+| `NCOS_31` | 9,920 [9,700–10,600], d=8 | 9,420 (0%) | 9,420 (0%) | 10,120 (74%) | 10,010 (65%) |
+| `NCOS_41` | 16,237 [15,481–17,215], d=8 | 13,561 (0%) | – | – | – |
+| `STC_NCOS_15` | 17,613 [17,611–17,671], d=3 | 17,611 (13%) | 17,611 (13%) | 17,611 (13%) | 17,635 (83%) |
+| `STC_NCOS_31` | 7,865 [7,285–8,545], d=8 | 6,615 (0%) | 6,615 (0%) | 6,685 (0%) | 7,445 (23%) |
+| `STC_NCOS_41a` | 20,328.5 [19,713–20,670], d=8 | 19,259 (0%) | – | – | – |
+
+![GPU_RUSH_60: guided Iterated Greedy, model-chosen versus random destruction](docs/assets/arena-guided-gpu-rush-60.svg)
+
+**Opus and Fable finish below every random run — all 2,000 of them, across the five values of d — on every instance but `STC_NCOS_15`,** where random destruction itself reaches the reference 13% of the time and the models tie with it. On `GPU_RUSH_60` and `NCOS_41`, Opus's 25 destructions also end below the Iterated Greedy's full 10-second result (1,078.5 vs. 1,096.5; 13,561 vs. 13,618), though each run took the model over half an hour. **Sonnet and Haiku land inside the random distribution.** Unlike the factory, where model capability bought nothing, choosing *which* jobs to destroy, one decision at a time with the schedule in view, rewards the stronger reasoner.
+
+### Codegen: the model writes a solver
+
+Each model wrote two single-file Python solvers (standard library only) without running them — no test, no feedback. Each solver then ran 10 s on one core with seeds 1–3 (cell: median), against the Python Iterated Greedy under the same budget.
+
+| instance | Iterated Greedy (Python), 10 s | Opus 1 | Opus 2 | Fable 1 | Fable 2 | Sonnet 1 | Sonnet 2 | Haiku 1 | Haiku 2 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `NCOS_01` | 800 | 800 | 800 | 800 | 800 | 800 | 800 | 800 | 800 |
+| `NCOS_11` | 2,022 | 2,022 | 2,022 | 2,022 | 2,022 | 2,022 | 2,022 | 2,022 | 2,022 |
+| `NCOS_15` | 3,052 | 3,052 | 3,052 | 3,052 | 3,052 | 3,052 | 3,052 | 3,052 | 3,052 |
+| `STC_NCOS_15` | 17,611 | 17,611 | 17,611 | 17,611 | 17,611 | 17,611 | 17,647 | 17,611 | 17,659 |
+| `GPU_RUSH_60` | 1,172.5 | 1,077 | 1,077 | 1,077 | 1,077 | 1,077 | 1,077 | 1,215.5 | 1,200.5 |
+| `NCOS_31` | 9,480 | 9,440 | 9,420 | 9,510 | 9,490 | 9,420 | 9,490 | 9,540 | 9,590 |
+| `STC_NCOS_31` | 6,615 | 6,615 | 6,865 | 6,865 | 6,865 | 6,865 | 6,865 | 6,865 | 6,865 |
+| lines of code | – | 769 | 449 | 523 | 388 | 168 | 249 | 123 | 126 |
+
+All eight solvers ran first time and every schedule they returned was valid. Six are simulated annealing; both Opus solvers reinvented destroy-and-repair — the Iterated Greedy's own idea — with annealing acceptance. On `GPU_RUSH_60` six of eight reach the record 1,077, where the Python Iterated Greedy's median is 1,172.5. On `STC_NCOS_31` seven of eight stop at 6,865 (+3.8%), where the Iterated Greedy reaches the reference. Opus's first solver matched or beat the Python Iterated Greedy on all seven instances; the other seven trade wins and losses with it.
+
+**Verdict.** As a raw optimizer a frontier model is slow but surprisingly strong: it reads structure — family blocks, deadline crunches, identical jobs — that a local search has to stumble into, and on two instances that structure was worth a new best-known value. The best results came from the pair: the model's schedule as the starting point, the metaheuristic for the last few units. As a guide inside a metaheuristic it beats random destruction outright when the model is strong enough. As a solver author it writes working, competitive code blind — and at its best rediscovers the Iterated Greedy. The cheapest reliable optimizer remains the metaheuristic; the most interesting use of the model is where the metaheuristic stalls.

@@ -1,0 +1,9 @@
+{
+ "mode": "direct",
+ "instance": "masclib/NCOS_11.csv",
+ "model": "sonnet",
+ "seed": 1,
+ "steps": 10,
+ "k": 8,
+ "created": 1797540340.2972448
+}

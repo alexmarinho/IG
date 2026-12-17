@@ -1,0 +1,9 @@
+{
+ "mode": "direct",
+ "instance": "masclib-gpu/GPU_RUSH_60.csv",
+ "model": "opus",
+ "seed": 1,
+ "steps": 10,
+ "k": 8,
+ "created": 1797537188.5286405
+}

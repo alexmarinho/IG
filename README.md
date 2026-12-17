@@ -58,6 +58,14 @@ The same structure — accept or refuse work, sequence it, pay for every switch 
 shows up in serving AI models, so the repository also asks what a 2015
 metaheuristic has to say about today's AI systems:
 
+- **Can an LLM be the optimizer?** [`arena/`](arena/) races four Claude models
+  against the metaheuristics on the same instances — as the optimizer itself,
+  as the Iterated Greedy's destroy step, and as the author of a solver. Opus 5.5
+  found schedules below the published best-known on two instances this engine
+  had never closed, and model-chosen destruction beat thousands of random runs;
+  on small instances, the metaheuristic reaches in milliseconds what a model
+  takes minutes to find
+  ([`RESULTS.md`](RESULTS.md#the-arena-metaheuristics-vs-language-models)).
 - **Can an LLM write a better operator?** [`factory/`](factory/) lets language
   models evolve the algorithm's destroy step, FunSearch-style. Under a success
   criterion registered before the runs, they did not beat random destruction.
@@ -69,6 +77,8 @@ metaheuristic has to say about today's AI systems:
   cloud API. [`docs/gpu-serving.md`](docs/gpu-serving.md) maps that territory.
 - **Does a GPU help?** [`gpu/`](gpu/) runs thousands of searches in lockstep.
   It is correct, and still slower than one CPU core for a single instance.
+
+![NCOS_41: best cost against time, Opus 5.5 versus the Iterated Greedy](docs/assets/arena-ncos41-clock.svg)
 
 ## Layout
 
@@ -82,7 +92,8 @@ legacy/    the original 2015–2017 project, preserved unchanged
 ```
 
 `masclib-gpu/`, `masclib-domains/` and `masclib-llm/` hold generated workloads;
-`factory/` and `gpu/` hold research prototypes. Each has its own README.
+`arena/`, `factory/` and `gpu/` hold research experiments. Each has its own
+README.
 
 ## Verify
 

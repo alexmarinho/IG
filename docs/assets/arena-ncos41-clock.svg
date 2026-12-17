@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img">
+<title>NCOS_41: Iterated Greedy vs an LLM over wall-clock time</title>
+<rect width="800" height="440" rx="10" fill="#ffffff"/>
+<text x="64.0" y="28.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600">NCOS_41: a metaheuristic and an LLM, on the same clock</text>
+<text x="64.0" y="48.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Best cost found so far against wall-clock time (log scale); lower is better.</text>
+<text x="64.0" y="64.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Grey: Iterated Greedy (Rust), seeds 1–3. Orange: Opus 5.5 reasoning alone; dot = first schedule.</text>
+<line x1="64.0" y1="354.7" x2="590.0" y2="354.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56.0" y="358.7" font-size="11" fill="#666666" text-anchor="end" font-weight="400">13,500</text>
+<line x1="64.0" y1="285.0" x2="590.0" y2="285.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56.0" y="289.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">13,600</text>
+<line x1="64.0" y1="215.3" x2="590.0" y2="215.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56.0" y="219.3" font-size="11" fill="#666666" text-anchor="end" font-weight="400">13,700</text>
+<line x1="64.0" y1="145.7" x2="590.0" y2="145.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56.0" y="149.7" font-size="11" fill="#666666" text-anchor="end" font-weight="400">13,800</text>
+<text x="64.0" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1 ms</text>
+<text x="139.1" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10 ms</text>
+<text x="214.3" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">0.1 s</text>
+<text x="289.4" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1 s</text>
+<text x="364.6" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10 s</text>
+<text x="439.7" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">100 s</text>
+<text x="514.9" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">1,000 s</text>
+<text x="590.0" y="412.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10,000 s</text>
+<line x1="64.0" y1="394.0" x2="590.0" y2="394.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="327.0" y="428.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">wall-clock time</text>
+<line x1="64.0" y1="365.8" x2="590.0" y2="365.8" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="70.0" y="379.8" font-size="11" fill="#666666" text-anchor="start" font-weight="400">published best known 13,484</text>
+<path d="M86.3,84.0 L100.6,84.0 L100.6,84.0 L110.6,84.0 L110.6,84.0 L118.2,84.0 L118.2,84.0 L133.9,84.0 L133.9,84.0 L147.8,84.0 L147.8,84.0 L150.5,84.0 L150.5,84.0 L243.1,84.0 L243.1,84.0 L254.6,84.0 L254.6,84.0 L266.3,84.0 L266.3,84.0 L269.6,84.0 L269.6,150.5 L292.1,150.5 L292.1,155.4 L292.1,155.4 L292.1,168.7 L292.2,168.7 L292.2,190.3 L314.3,190.3 L314.3,228.6 L317.2,228.6 L317.2,264.1 L317.3,264.1 L317.3,268.3 L335.7,268.3 L335.7,269.7 L385.2,269.7 L385.2,281.5 L385.2,281.5 L385.2,311.5 L389.0,311.5 L389.0,322.6 L439.0,322.6 L439.0,328.9 L444.2,328.9 L444.2,331.0 L444.2,331.0 L444.2,334.5 L498.2,334.5 L498.2,334.5" fill="none" stroke="#4d4d4d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75.1,84.0 L88.8,84.0 L88.8,84.0 L98.2,84.0 L98.2,84.0 L105.4,84.0 L105.4,84.0 L116.7,84.0 L116.7,84.0 L121.2,84.0 L121.2,84.0 L124.9,84.0 L124.9,84.0 L131.0,84.0 L131.0,84.0 L134.6,84.0 L134.6,84.0 L137.2,84.0 L137.2,84.0 L144.3,84.0 L144.3,84.0 L146.4,84.0 L146.4,84.0 L206.6,84.0 L206.6,84.0 L218.4,84.0 L218.4,216.7 L218.6,216.7 L218.6,224.4 L310.1,224.4 L310.1,287.1 L327.5,287.1 L327.5,296.2 L421.8,296.2 L421.8,300.3 L439.8,300.3 L439.8,316.4 L441.5,316.4 L441.5,329.6 L441.7,329.6 L441.7,335.9 L498.2,335.9 L498.2,335.9" fill="none" stroke="#4d4d4d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M85.8,84.0 L100.6,84.0 L100.6,84.0 L110.6,84.0 L110.6,84.0 L118.2,84.0 L118.2,84.0 L129.3,84.0 L129.3,84.0 L133.8,84.0 L133.8,84.0 L144.6,84.0 L144.6,84.0 L150.4,84.0 L150.4,84.0 L152.8,84.0 L152.8,84.0 L185.4,84.0 L185.4,84.0 L188.6,84.0 L188.6,84.0 L189.4,84.0 L189.4,84.0 L203.4,84.0 L203.4,84.0 L203.7,84.0 L203.7,84.0 L211.8,84.0 L211.8,84.0 L212.9,84.0 L212.9,87.8 L213.2,87.8 L213.2,118.5 L213.5,118.5 L213.5,142.9 L238.5,142.9 L238.5,173.5 L281.9,173.5 L281.9,234.8 L286.0,234.8 L286.0,272.5 L364.4,272.5 L364.4,278.7 L370.2,278.7 L370.2,287.8 L370.2,287.8 L370.2,289.9 L370.5,289.9 L370.5,290.6 L371.4,290.6 L371.4,292.7 L371.4,292.7 L371.4,308.0 L408.8,308.0 L408.8,312.2 L436.3,312.2 L436.3,340.0 L436.3,340.0 L436.3,341.4 L498.2,341.4 L498.2,341.4" fill="none" stroke="#4d4d4d" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M539.6,345.6 L547.0,345.6 L547.0,365.1 L550.0,365.1 L550.0,366.5 L552.2,366.5 L552.2,366.5 L552.7,366.5 L552.7,366.5 L552.9,366.5 L552.9,366.5 L553.0,366.5 L553.0,366.5 L553.1,366.5 L553.1,366.5 L553.1,366.5 L553.1,366.5 L553.2,366.5 L553.2,366.5" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="539.6" cy="345.6" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="553.2" cy="366.5" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<path d="M535.4,339.3 L540.5,339.3 L540.5,340.7 L544.6,340.7 L544.6,344.2 L547.3,344.2 L547.3,344.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="535.4" cy="339.3" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="547.3" cy="344.2" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="600.0" y="332.4" width="10" height="3" rx="1.5" fill="#4d4d4d"/>
+<text x="614.0" y="337.4" font-size="11" fill="#191919" text-anchor="start" font-weight="400">IG (Rust), 3 × 600 s:  13,519</text>
+<rect x="600.0" y="362.4" width="10" height="3" rx="1.5" fill="#f47230"/>
+<text x="614.0" y="367.4" font-size="11" fill="#191919" text-anchor="start" font-weight="400">Opus 5.5, run 1:  13,483</text>
+<rect x="600.0" y="347.4" width="10" height="3" rx="1.5" fill="#f47230"/>
+<text x="614.0" y="352.4" font-size="11" fill="#191919" text-anchor="start" font-weight="400">Opus 5.5, run 2:  13,515</text>
+</svg>

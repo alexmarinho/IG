@@ -1,0 +1,12 @@
+{"step": 1, "t": 1797540425.1073418, "why": "drop the most late tail jobs", "remove": [25, 27, 14, 24, 13, 21, 26, 10], "cost_before": 185490, "cost": 177130, "best": 177130}
+{"step": 2, "t": 1797540456.3574426, "why": "reorder by weight/processing: 20 later, 3 earlier", "remove": [20, 3], "cost_before": 177130, "cost": 176910, "best": 176910}
+{"step": 3, "t": 1797540495.1385353, "why": "move 14 to tail after 27 to unblock the fam 2 start", "remove": [14], "cost_before": 176910, "cost": 176440, "best": 176440}
+{"step": 4, "t": 1797540512.3542502, "why": "slot 3 after 15 using its slack", "remove": [3], "cost_before": 176440, "cost": 176360, "best": 176360}
+{"step": 5, "t": 1797540524.2554376, "why": "tiny jobs whose delay cost exceeds 100 over reject cost", "remove": [0, 2], "cost_before": 176360, "cost": 176120, "best": 176120}
+{"step": 6, "t": 1797540544.650943, "why": "reorder 18 before 19", "remove": [19, 18, 3], "cost_before": 176120, "cost": 176130, "best": 176120}
+{"step": 7, "t": 1797540548.492837, "why": "reject 2 again", "remove": [2], "cost_before": 176130, "cost": 176110, "best": 176110}
+{"step": 8, "t": 1797540554.9489424, "why": "test whether rejecting 4 or 3 is cheaper", "remove": [4, 3], "cost_before": 176110, "cost": 176110, "best": 176110}
+{"step": 9, "t": 1797540558.0347037, "why": "test fam 0 rearrangement", "remove": [5, 12, 27, 14], "cost_before": 176110, "cost": 178180, "best": 176110}
+{"step": 10, "t": 1797540588.310466, "why": "see whether fam 0 jobs find cheaper slots", "remove": [1, 27, 14], "cost_before": 178180, "cost": 178180, "best": 176110}
+{"step": 11, "t": 1797540592.693632, "why": "re-sequence fam 2 block, maybe room for 5/12", "remove": [20, 7, 4, 9], "cost_before": 178180, "cost": 179010, "best": 176110}
+{"step": 12, "t": 1797540596.1163843, "why": "reshuffle tail", "remove": [27, 14, 13], "cost_before": 179010, "cost": 177750, "best": 176110}

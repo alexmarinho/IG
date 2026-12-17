@@ -1,0 +1,2 @@
+NCOS_41a: n=90 best=10549 iters=16240849 evals=2907116066 (4.85 Mevals/s) t=600.00s
+  performed 90 / rejected 0
