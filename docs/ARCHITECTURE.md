@@ -77,7 +77,7 @@ One line per top-level entry. Counts are `ls`-measured, not quoted.
 | `masclib-llm/` | 62 `.llm.json` semantic overlays, one per instance, **without changing a single number** — metadata only, never priced. The 44 `masclib/` and 3 GPU instances are re-read as model-serving problems; the 15 domain instances get their own domain's vocabulary. |
 | `benchmark.json` | The 2015 best-known objective values, keyed by instance. The scorecard's reference column and the payload builders' metadata source. |
 | `docs/` | The published site (`index.html`, `studio-app.html`), this file, `algorithm.md`, `gpu-serving.md`, `monografia-2015.pdf`, `assets/`, and `engine/`: the WebAssembly build, its worker and the instance CSVs the homepage's in-browser run loads. |
-| `studio/` | The browser analytics workspace: a zero-npm-dependency app, its generated engine payload, the scientific notebooks, and 68 tests. |
+| `studio/` | The browser analytics workspace: a zero-npm-dependency app, its generated engine payload, the scientific notebooks, and 77 tests (seven of them drive the homepage's race worker). |
 | `google-sheets/` | The spreadsheet laboratory: Apps Script sources, the generated `Payload.gs`, the downloadable `.xlsx`, and contract tests. |
 | `factory/` | The destroy-operator evolution harness (LLM and offline backends). Off the validated path; its headline result is a documented null. |
 | `gpu/` | `fleet_torch.py` — an experimental PyTorch fleet of thousands of lockstep IG replicas. Off the validated path. |
@@ -291,8 +291,12 @@ small seeded datasets. Treat those as illustrations, not as the objective —
 they have no fixed-point arithmetic and no `END_MAX` feasibility check. Its
 in-browser run (`#m-run`) *is* an engine surface: `docs/engine/race-worker.js`
 fetches `docs/engine/ig_core.wasm` and races the six methods on a real
-instance from `docs/engine/instances/`. Deeper solving is delegated to the
-Studio in an iframe.
+instance from `docs/engine/instances/`.
+`studio/tests/homepage/race-worker.test.mjs` loads that worker file as the page
+does, prices every winning schedule it reports with `evaluateSchedule`, and
+holds the page's copy of the instance figures (`RUN_STATS`) to
+`instance-stats.js` and the catalog. Deeper solving is delegated to the Studio
+in an iframe.
 
 **`google-sheets/`** runs the same wasm inside Apps Script's V8 runtime
 (`apps-script/Engine.gs:125`, `new WebAssembly.Module(wasmBytes)`), unzipping
@@ -348,7 +352,7 @@ number. Do not treat `docs/index.html`'s evaluator as authoritative.
 | Path | Producer | State |
 |---|---|---|
 | `studio/src/generated/engine-payload.js` | `studio/scripts/build-engine-payload.mjs` | generated, **committed**, and auto-committed by CI |
-| `studio/src/generated/instance-stats.js` | `studio/scripts/build-instance-stats.mjs` | generated, **committed** |
+| `studio/src/generated/instance-stats.js` | `studio/scripts/build-instance-stats.mjs` | generated, **committed**; CI checks it regenerates unchanged |
 | `google-sheets/generated/Payload.gs` | `google-sheets/scripts/build-payload.mjs` | generated, **committed** |
 | `google-sheets/generated/sample-data.json` | `google-sheets/scripts/generate-sample.mjs` | generated, **committed** |
 | `google-sheets/dist/ig-scheduling-lab.xlsx` | `google-sheets/scripts/build-workbook.mjs` | generated, **committed** (the sole `dist/` exception) |
@@ -398,7 +402,7 @@ cd engine && cargo fmt --check && cargo clippy --release --all-targets -- -D war
 cargo test --release --manifest-path engine/Cargo.toml   # 60 lib, 5 CLI unit, 4 golden, 3 pins, 7 race, 4 CLI
 python3 python/test_ig_scheduler.py                      # 19 tests
 python3 factory/test_factory.py
-npm --prefix studio test                                  # 68 tests
+npm --prefix studio test                                  # 77 tests
 npm --prefix studio run check
 npm --prefix studio run build                             # writes studio/dist/ (gitignored)
 node --test google-sheets/tests/*.test.mjs                # 16 tests — the glob is required
@@ -409,7 +413,7 @@ python3 google-sheets/scripts/normalize-workbook.py --check google-sheets/dist/i
 > `MODULE_NOT_FOUND` on node v23.7.0. Use the glob, as CI does.
 
 Measured on 2026-12-17: 83 Rust tests (60 in `ig_core`, 5 CLI unit, 4 golden,
-3 pins, 7 race, 4 CLI), 19 Python, 3 factory, 68 Studio, 16 Google Sheets.
+3 pins, 7 race, 4 CLI), 19 Python, 3 factory, 77 Studio, 16 Google Sheets.
 
 Measured on an Apple M3 Max (14 cores), `rustc 1.97.1`, `node v23.7.0`,
 Python 3.14.3:

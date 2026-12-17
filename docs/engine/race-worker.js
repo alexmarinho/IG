@@ -6,29 +6,27 @@
    and `instances/NAME.csv` are relative and need no plumbing from the page.
    A blob: URL is not hierarchical and would resolve neither.
 
-   The page it serves (docs/index.html) has no module system — eleven plain
-   <script> blocks and zero imports — but `WebAssembly` and `Worker` are plain
-   globals, which is the whole reason this file can exist.
+   The page it serves (docs/index.html) has no module system — plain <script>
+   blocks and no imports — but `WebAssembly` and `Worker` are plain globals,
+   which is the whole reason this file can exist.
 
-   EXECUTION MODEL, decided upstream and not to be redesigned: ONE worker,
-   round-robin slices through `race_step`. A budget race is deterministic per
-   method, so parallelism would change no result, and a fair parallel race
-   needs a per-slice barrier — without SharedArrayBuffer (GitHub Pages cannot
-   send COOP/COEP) that barrier is a postMessage round trip, which costs more
-   than it buys. Slice size is proven not to change the outcome: 200 / 2000 /
-   20000 on STC_NCOS_61 give byte-identical costs and evaluation counts.
+   EXECUTION MODEL: ONE worker, round-robin slices through `race_step`. A
+   budget race is deterministic per method, so parallelism would change no
+   result, and a fair parallel race needs a per-slice barrier — without
+   SharedArrayBuffer (GitHub Pages cannot send COOP/COEP) that barrier is a
+   postMessage round trip, which costs more than it buys. The slice size does
+   not change the outcome: the same costs, evaluation counts and traces come
+   back at any slice (studio/tests/homepage/race-worker.test.mjs checks it).
 
    Why the worker is mandatory rather than tidy: greedy's construction is one
    indivisible phase of n(n+1)/2 evaluations, which at n=500 is a single
    ~1.3 s block that no slice size can cut. On the main thread that is a
    frozen page; here it is a paused number on a live one.
 
-   THE PER-METHOD CLOCK, and why it is only now worth reading. Until the Rust
-   port five of these six methods were JavaScript and one was WebAssembly, so
-   any wall-clock comparison between them measured the LANGUAGE. All six are
-   the same engine behind one objective now, which is what makes `ms[]` below a
-   comparison of algorithms rather than of runtimes. It is still the SECONDARY
-   currency: evaluations are reproducible on any machine, milliseconds are not.
+   THE PER-METHOD CLOCK. All six methods are the same WebAssembly engine
+   behind one objective, so `ms[]` below compares algorithms, not runtimes. It
+   is still the SECONDARY currency: evaluations are reproducible on any
+   machine, milliseconds are not.
    ============================================================ */
 "use strict";
 
@@ -55,8 +53,8 @@ function loadWasm() {
   if (X) return Promise.resolve();
   var t0 = (self.performance || Date).now();
   /* instantiateStreaming needs `content-type: application/wasm`; GitHub Pages
-     sends it (and gzips the body to ~51 KB). The arrayBuffer path is the
-     fallback for any host that does not. */
+     sends it, gzip-compressed. The arrayBuffer path is the fallback for any
+     host that does not. */
   return fetch("ig_core.wasm").then(function (res) {
     if (!res.ok) throw new Error("HTTP " + res.status + " for ig_core.wasm");
     var ct = (res.headers.get("content-type") || "").toLowerCase();
@@ -257,12 +255,11 @@ function raceToEnd(job, inst, onFrame, onDone) {
 }
 
 /* WHO IS FIRST, when two methods end level.
-   The old scan was `if (snaps[m].best < snaps[winner].best) winner = m` from
-   index 0 — a STRICT test, so an exact tie was awarded to the lower index, and
-   the engine's order is greedy 0 … ig 5. That is a list position deciding a
-   race. This returns EVERY index at the minimum; the page names them all and
-   uses leaders[0] only where it has to draw ONE thing (the schedule strip).
-   It is index-free: it equally denies IG a win it did not earn. */
+   This returns EVERY index at the minimum, so an exact tie is never settled by
+   a method's position in the engine's list (greedy 0 … ig 5). The page names
+   them all and uses leaders[0] only where it has to draw ONE thing (the
+   schedule strip). It is index-free: it equally denies IG a win it did not
+   earn. */
 function leadersOf(snaps) {
   var best = Infinity, out = [], m;
   for (m = 0; m < 6; m++) if (snaps[m].best < best) best = snaps[m].best;
