@@ -268,7 +268,7 @@ On the small instances the Iterated Greedy reaches the model's value in microsec
 
 ### Guided: the model steers the Iterated Greedy
 
-Here the model replaces one thing — random destruction. Each of 25 iterations it picks which 1–8 scheduled jobs to remove; the engine repairs greedily exactly as `python/ig_scheduler.py` does and keeps the result as the current schedule, starting from the engine's own construction (seed 1). The baseline is the same loop with random destruction: 400 replicates from the same start for each d ∈ {2, 3, 4, 6, 8}, best d shown. In brackets: the share of random runs that ended at or below the model's value.
+Here the model replaces one thing — random destruction. Each of 25 iterations it picks which 1–8 scheduled jobs to remove; the engine repairs greedily exactly as `python/ig_scheduler.py` does and keeps the result as the current schedule, starting from the engine's own construction (seed 1). The baseline is the same loop with random destruction: 400 replicates from the same start for each d ∈ {2, 3, 4, 6, 8}, best d shown; the bracket gives its 10th–90th percentile range. In parentheses: the share of those runs that ended at or below the model's value.
 
 | instance | random destruction, 25 iterations: median [10–90%] | Opus 5.5 | Fable 5.2 | Sonnet 5.5 | Haiku 5.5 |
 |---|---:|---:|---:|---:|---:|
