@@ -57,9 +57,8 @@ for (const directory of directories) {
 
 const wasm = await readFile(wasmPath);
 // Split payload: a small plain-JSON metadata map the sidebar bootstrap can read
-// on its own, plus one gzipped CSV per instance decoded only when a run needs
-// it. Previously every bootstrap ungzipped and parsed the whole catalog just to
-// list ~5 KB of metadata.
+// on its own, plus one gzipped CSV per instance, decoded only when a run needs
+// it, so listing the catalog never unpacks an instance.
 const names = Object.keys(catalog).sort();
 const catalogMeta = {};
 const instances = {};

@@ -1,6 +1,5 @@
 /**
- * Race page mixin: the method-race lab (ported from the master's app.js
- * renderRacePage/renderRaceFinalGrid) adapted to the shell's thin data
+ * Race page mixin: the method race, rendered through the shell's thin data
  * accessors — views never import the heavy data modules directly, so
  * instanceSummary/gapToReference arrive via this.summarizeInstance /
  * this.gapToReference. The live canvases and standings are driven by

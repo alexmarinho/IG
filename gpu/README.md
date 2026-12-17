@@ -29,7 +29,7 @@ python -m venv .venv && .venv/bin/pip install torch   # the only dependency
 2. **Parameter sweeps as data** — because replicas are independent, you can shard the fleet across `(d, dmax, accept)` configurations and get an empirical tuning table from one run.
 3. **Record hunting** — the [GPU/LLM instances](../masclib-gpu/) have open records; the fleet is the natural record-hunting rig. Beat one, open a PR with your command line.
 4. **A scoring engine for evolved heuristics** — the roadmap's LLM heuristic factory (an LLM mutating destroy/repair operators, ReEvo/OpenEvolve-style) needs thousands of candidate evaluations per generation; the fleet is that harness.
-5. **Your own problem** — anything you can encode in the MaScLib CSV format (jobs, families/setup matrix, due dates, rejection costs) rides the whole toolchain: this fleet, the [Rust engine](../engine/), the [Python reference](../python/), the [browser demo](https://alexmarinho.github.io/IG/). The [LLM manifests](../masclib-llm/) show one way to give your encoding real-world meaning.
+5. **Your own problem** — anything you can encode in the MaScLib CSV format (jobs, families/setup matrix, due dates, rejection costs) runs unchanged in this fleet, the [Rust engine](../engine/) and the [Python reference](../python/). (The browser pages and the Sheets lab use a fixed, bundled catalog.) The [LLM manifests](../masclib-llm/) show one way to give your encoding real-world meaning.
 
 ## Honest limits
 

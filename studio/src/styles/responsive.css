@@ -1,6 +1,6 @@
-/* IG Studio stylesheet — part 5/8: responsive.css. Global responsive breakpoints for the sections above (must stay in this order).
- * Split of the former styles.css; concatenated in fixed order by scripts/build.mjs
- * (see STYLE_PARTS in scripts/check.mjs). Keep the cascade order intact. */
+/* IG Studio stylesheet — part 5/9: responsive.css. Global responsive breakpoints for the sections above (must stay in this order).
+ * Loaded in the order STYLE_PARTS gives (scripts/check.mjs), by index.html in
+ * development and scripts/build.mjs in the standalone build. Keep that order. */
 
 @media (max-width: 1180px) {
   :root { --sidebar: 326px; }
@@ -259,9 +259,8 @@
   .control-stack.is-mobile-open .experiment-fields { display: grid; }
 
   /* The primary action is fixed to the bottom of the screen below, so the dock
-   * holds only the transport, the progress bar and the status line. It used to
-   * reserve 76px of headroom for a button that no longer sits in the flow,
-   * which read as a hole punched between the parameters and Pause/Reset. */
+   * holds only the transport, the progress bar and the status line, with no
+   * headroom reserved for the button. */
   .run-dock {
     position: relative;
     margin: 0 -3px;

@@ -242,9 +242,6 @@ export function createRaceView(app) {
       ctx.textAlign = "left";
       ctx.fillText(t("race.referenceBest"), padL + 4, Y(reference) - 7);
     }
-    // There is no second "engine reference" line any more. It existed to draw
-    // the WASM IG onto a chart of JavaScript racers; the IG racer now IS that
-    // engine, so the dashed trace would have been the IG line drawn twice.
     // racer lines
     const ends = [];
     for (const racer of r.racers) {

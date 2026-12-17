@@ -4,8 +4,8 @@
  * shell block the homepage iframe expects (IG_STUDIO_CONFIG globals reading
  * ?lang=, and the #ig-hosted-shell style that hides the in-app chrome).
  *
- * The block was extracted verbatim from the hand-maintained artifact; keep it
- * byte-identical (1137 bytes) so the homepage contract never drifts.
+ * The homepage iframe depends on this block exactly as written; the length
+ * check below makes any edit to it deliberate.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";

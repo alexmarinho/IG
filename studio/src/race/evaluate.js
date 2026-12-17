@@ -1,21 +1,16 @@
 /**
- * The sampler's objective, and the closure cross-check. NOT the race objective.
+ * A JavaScript objective for the race page, independent of the engine's.
  *
- * This file used to be the objective every racer priced against. It is not any
- * more: all six methods run in `engine/src/race/`, behind the Rust evaluator,
- * and nothing here is charged to the evaluation budget or consulted by any
- * method. Three live consumers survive the port, and all three are off the race:
+ * The six methods run in `engine/src/race/` and price every candidate with the
+ * Rust evaluator; nothing here is charged to their budget or consulted by any
+ * of them. This file serves three readers, all off the race:
  *
- *   1. `space.js` — prices every sampled leaf of the solution-space tree
+ *   1. `space.js` prices every sampled leaf of the solution-space tree
  *      (`costOnly`) and builds the position vectors it clusters on
- *      (`solFeatures`). A few hundred samples, once, off the budget.
- *   2. `view.js` — `solFeatures` for the firefly positions and the best-pin.
- *   3. `tests/race/*` — the independent second opinion. A cost the Rust engine
- *      reports has to survive re-evaluation here, which is a stronger claim
- *      than either implementation could make alone.
- *
- * Keeping it is therefore not inertia: it is the only remaining check that the
- * number the page prints means what the page says it means.
+ *      (`solFeatures`): a few hundred samples, once, off the budget.
+ *   2. `view.js` places the fireflies and the best-pin with `solFeatures`.
+ *   3. `tests/race/*` re-price every cost the engine reports. Two
+ *      implementations that agree are a stronger claim than either alone.
  *
  * Currency (identical to the Rust solver and to `evaluateSchedule`):
  *   total = Σ scheduled [ setupCost(prev → family) + modeCost + w · max(0, finish − due) ]
@@ -23,7 +18,7 @@
  * scheduled ASAP with `setupStart = max(t, release − setupTime)`,
  * `finish = setupStart + setupTime + processingTime`, and a candidate is
  * infeasible (cost +∞) as soon as any job finishes after its hard deadline
- * (`END_MAX`), mirroring `try_insert`/`try_replace` in engine/src/solver.rs.
+ * (`END_MAX`), as the pricers in engine/src/eval.rs do.
  *
  * Racer-facing jobs are re-indexed to 0..n-1 (the catalog keeps its own ids);
  * `toEngineOrder` maps an internal order back to catalog job ids so the winning

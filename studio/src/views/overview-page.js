@@ -125,9 +125,10 @@ export const overviewView = {
   },
 
   renderExperimentGuide() {
+    const locked = ["running", "paused"].includes(this.state.status) ? " disabled" : "";
     return `<section class="experiment-guide"><div class="section-title-row"><h2>${escapeHtml(this.t("overview.experimentTitle"))}</h2><span class="section-note">${escapeHtml(this.t("overview.fairComparison"))}</span></div><div class="experiment-options">
-      <button class="experiment-option" data-mode="single" aria-pressed="${this.state.mode === "single"}"><strong>${escapeHtml(this.t("overview.oneRunGuideTitle"))}</strong><span>${escapeHtml(this.t("overview.oneRunGuide"))}</span></button>
-      <button class="experiment-option" data-mode="comparison" aria-pressed="${this.state.mode === "comparison"}"><strong>${escapeHtml(this.t("overview.compareGuideTitle"))}</strong><span>${escapeHtml(this.t("overview.compareGuide"))}</span></button>
+      <button class="experiment-option" data-mode="single" aria-pressed="${this.state.mode === "single"}"${locked}><strong>${escapeHtml(this.t("overview.oneRunGuideTitle"))}</strong><span>${escapeHtml(this.t("overview.oneRunGuide"))}</span></button>
+      <button class="experiment-option" data-mode="comparison" aria-pressed="${this.state.mode === "comparison"}"${locked}><strong>${escapeHtml(this.t("overview.compareGuideTitle"))}</strong><span>${escapeHtml(this.t("overview.compareGuide"))}</span></button>
     </div></section>`;
   },
 

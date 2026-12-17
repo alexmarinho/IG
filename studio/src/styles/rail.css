@@ -1,6 +1,6 @@
-/* IG Studio stylesheet — part 2/8: rail.css. Control rail: mode nav, scenario picker, instance facts, fields, run dock, status.
- * Split of the former styles.css; concatenated in fixed order by scripts/build.mjs
- * (see STYLE_PARTS in scripts/check.mjs). Keep the cascade order intact. */
+/* IG Studio stylesheet — part 2/9: rail.css. Control rail: mode nav, scenario picker, instance facts, fields, run dock, status.
+ * Loaded in the order STYLE_PARTS gives (scripts/check.mjs), by index.html in
+ * development and scripts/build.mjs in the standalone build. Keep that order. */
 
 /* Prepare / Results mode nav — lives at the top of the left panel */
 .rail-modes {

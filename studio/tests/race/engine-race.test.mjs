@@ -68,7 +68,7 @@ test("all six racers finish with a feasible, closure-exact best schedule", async
       `${r.id} best solution must partition every job`,
     );
     // A cost the Rust engine reports has to survive re-evaluation by the
-    // independent JS objective. That is the whole claim of the port.
+    // independent JS objective.
     const engineOrder = evaluator.toEngineOrder(r.bestSol.order);
     const display = evaluateSchedule(instance, engineOrder);
     assert.ok(display.rows.every((row) => row.feasible), `${r.id} best schedule must be feasible`);
