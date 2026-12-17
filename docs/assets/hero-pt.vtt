@@ -1,137 +1,216 @@
 WEBVTT
 
-STYLE
-::cue {
-  background-color: rgba(23, 20, 16, 0.74);
-  color: #f0e9dd;
-  font-size: 88%;
-  line-height: 1.35;
-}
+00:00:01.000 --> 00:00:03.301
+Setenta e cinco pedidos, uma máquina,
 
-1
-00:00:00.000 --> 00:00:02.478 line:84%
-Toda fábrica esconde o mesmo problema.
+00:00:03.301 --> 00:00:06.970
+e mais maneiras de planejar
+isso do que átomos no universo.
 
-2
-00:00:02.508 --> 00:00:08.457 line:84%
-Numa torrefação de café, mudar de torra significa esvaziar o tambor e refazer o perfil do zero.
+00:00:07.133 --> 00:00:11.843
+Este algoritmo encontra o melhor plano
+conhecido, em uma fração de segundo.
 
-3
-00:00:08.487 --> 00:00:13.159 line:84%
-Numa cervejaria, depois de uma IPA você lava a linha inteira, ou não produz.
+00:00:12.000 --> 00:00:16.960
+Com apenas dois movimentos: destruir e
+reconstruir. Este é o Iterated Greedy.
 
-4
-00:00:13.189 --> 00:00:17.849 line:84%
-Na impressão 3D, você troca o filamento e espera a temperatura subir.
+00:00:19.567 --> 00:00:23.667
+Uma máquina e uma fila de pedidos.
+Mesma cor, mesma família.
 
-5
-00:00:17.879 --> 00:00:21.506 line:84%
-Negócios diferentes — uma pergunta só: em que ordem?
+00:00:23.767 --> 00:00:26.857
+Mudar de família faz a
+máquina parar para a troca.
 
-6
-00:00:21.536 --> 00:00:22.922 line:84%
-Vamos ver com números.
+00:00:27.967 --> 00:00:32.147
+Cada pedido tem um prazo, e
+terminar atrasado custa dinheiro.
 
-7
-00:00:22.952 --> 00:00:25.651 line:84%
-Cinco pedidos, cada um com sua ferramenta.
+00:00:32.267 --> 00:00:35.557
+E qualquer pedido pode ser
+recusado, por um preço.
 
-8
-00:00:25.681 --> 00:00:32.617 line:84%
-Rodando na ordem em que chegaram, toda mudança de família para a máquina — ela troca a ferramenta e não produz nada.
+00:00:35.867 --> 00:00:39.227
+Um plano decide quais pedidos
+fazer, e em que ordem.
 
-9
-00:00:32.647 --> 00:00:33.929 line:84%
-Quatro paradas.
+00:00:39.227 --> 00:00:42.587
+Com dez pedidos, já são
+quase dez milhões de planos.
 
-10
-00:00:33.959 --> 00:00:41.498 line:84%
-Agora basta reordenar, juntando os semelhantes: mesmo trabalho, duas paradas, e a oficina termina mais cedo.
+00:00:44.400 --> 00:00:47.164
+O jeito óbvio de montar
+um plano é o guloso:
 
-11
-00:00:41.528 --> 00:00:43.878 line:84%
-Mas a troca é só uma das contas.
+00:00:47.164 --> 00:00:50.430
+pegar os pedidos um de cada
+vez, em ordem aleatória.
 
-12
-00:00:43.908 --> 00:00:50.937 line:84%
-Tem o atraso em cada data prometida — e às vezes a jogada mais barata é simplesmente recusar o pedido.
+00:00:50.533 --> 00:00:55.363
+Testar o pedido em cada posição, calcular
+o custo do plano inteiro a cada vez,
 
-13
-00:00:50.967 --> 00:00:57.474 line:84%
-Contando direito, o pedido mais urgente, deixado por último, custa mais do que tudo que veio antes.
+00:00:55.363 --> 00:00:56.973
+e ficar com a mais barata.
 
-14
-00:00:57.504 --> 00:00:59.018 line:84%
-A ordem muda o tempo.
+00:00:58.533 --> 00:01:00.863
+Próximo pedido, mesma regra.
 
-15
-00:00:59.048 --> 00:01:00.724 line:84%
-O tempo muda o custo.
+00:01:05.033 --> 00:01:09.773
+Se todas as posições custam mais do
+que recusar o pedido, ele fica de fora.
 
-16
-00:01:00.754 --> 00:01:03.163 line:84%
-Então por que não testar todas as ordens?
+00:01:11.033 --> 00:01:15.985
+O plano está completo. Mas cada escolha
+foi feita sem saber o que viria depois,
 
-17
-00:01:03.193 --> 00:01:07.516 line:84%
-Com cinco pedidos são cento e vinte — dá para conferir uma por uma.
+00:01:15.985 --> 00:01:17.803
+e o guloso nunca volta atrás.
 
-18
-00:01:07.546 --> 00:01:10.291 line:84%
-E a melhor delas paga as mesmas duas trocas.
+00:01:19.533 --> 00:01:22.713
+O Iterated Greedy volta
+atrás, de propósito.
 
-19
-00:01:10.321 --> 00:01:16.444 line:84%
-Mas com vinte e oito pedidos, conferir todas levaria trinta e cinco mil vezes a idade do universo.
+00:01:22.933 --> 00:01:26.693
+Passo um: destruir. Tirar alguns
+pedidos do plano, ao acaso.
 
-20
-00:01:16.474 --> 00:01:18.639 line:84%
-Não é questão de computador mais rápido.
+00:01:27.933 --> 00:01:29.453
+Passo dois: reconstruir.
 
-21
-00:01:18.669 --> 00:01:25.953 line:84%
-É aqui que entram as metaheurísticas: parar de procurar a resposta perfeita e achar uma muito boa, rápido.
+00:01:29.453 --> 00:01:33.633
+Oferecer de volta cada pedido em
+espera, com a mesma regra gulosa.
 
-22
-00:01:25.983 --> 00:01:37.749 line:84%
-Pega uma sequência, desmancha um pedaço, oferece cada pedido de volta em todas as posições livres pelo preço real, e fica com o mais barato — recusando quando nada compensa.
+00:01:35.433 --> 00:01:39.568
+Desta vez, um pedido que o guloso
+tinha recusado consegue lugar.
 
-23
-00:01:37.779 --> 00:01:39.758 line:84%
-Esse ciclo é uma aposta.
+00:01:39.568 --> 00:01:41.183
+O plano fica mais barato.
 
-24
-00:01:39.788 --> 00:01:43.252 line:84%
-Todo método deste campo começa escolhendo onde não olhar.
+00:01:41.933 --> 00:01:45.493
+Passo três: comparar, e guardar
+o melhor plano até agora.
 
-25
-00:01:43.282 --> 00:01:47.281 line:84%
-Provar com exatidão, e a hora de máquina acaba antes.
+00:01:46.433 --> 00:01:51.173
+E repetir. Esta rodada sai pior, e
+mesmo assim a busca segue a partir dela.
 
-26
-00:01:47.311 --> 00:01:51.089 line:84%
-Aceite só melhoras e você empaca no primeiro beco.
+00:01:53.933 --> 00:01:55.693
+De novo. E de novo.
 
-27
-00:01:51.119 --> 00:01:54.131 line:84%
-Proíba voltar atrás, e a busca sai dele.
+00:02:03.933 --> 00:02:08.050
+Oito rodadas, e este é o melhor
+daqueles quase dez milhões de planos.
 
-28
-00:01:54.161 --> 00:01:57.277 line:84%
-Umas estragam de propósito a melhor resposta que têm.
+00:02:08.050 --> 00:02:09.303
+Conferimos um por um.
 
-29
-00:01:57.307 --> 00:02:02.049 line:84%
-Oito jeitos de gastar o tempo que você tem, e nenhum é o melhor em todo caso.
+00:02:09.533 --> 00:02:13.508
+A maioria das execuções precisa
+de algumas dezenas de rodadas.
 
-30
-00:02:02.079 --> 00:02:06.611 line:84%
-Quanto mais o modelo se aproxima da fábrica real, mais ramos aparecem.
+00:02:13.508 --> 00:02:15.943
+Todas as mil que testamos chegaram lá.
 
-31
-00:02:06.641 --> 00:02:08.121 line:84%
-E isso é boa notícia.
+00:02:18.367 --> 00:02:21.851
+Por que destruir um plano bom
+ajuda? O guloso fica preso:
 
-32
-00:02:08.151 --> 00:02:13.236 line:84%
-Está tudo aqui embaixo — código, testes, cada número, e o que não deu certo.
+00:02:21.851 --> 00:02:26.008
+as primeiras escolhas se travam. A
+destruição reabre essas escolhas,
+
+00:02:26.008 --> 00:02:29.187
+e a reconstrução gulosa leva
+a busca a um lugar bom.
+
+00:02:29.400 --> 00:02:32.507
+Um botão regula o equilíbrio:
+quantos pedidos tirar.
+
+00:02:32.507 --> 00:02:36.748
+Neste teste, um de cada vez é tímido
+demais. Quarenta joga fora demais.
+
+00:02:36.748 --> 00:02:40.990
+De dois a dez, as vinte execuções
+encontraram o melhor plano conhecido.
+
+00:02:41.200 --> 00:02:43.274
+A outra escolha é de onde continuar.
+
+00:02:43.274 --> 00:02:47.481
+Recomeçando sempre do melhor plano,
+nenhuma de vinte execuções chegou lá.
+
+00:02:47.481 --> 00:02:51.630
+Seguindo do plano mais recente, mesmo
+que pior, todas as vinte chegaram.
+
+00:02:53.433 --> 00:02:54.735
+Agora em escala real:
+
+00:02:54.735 --> 00:02:59.753
+setenta e cinco pedidos, o motor de verdade,
+cada quadro um estado real da busca.
+
+00:02:59.967 --> 00:03:03.312
+As primeiras rodadas eliminam
+o desperdício óbvio.
+
+00:03:03.312 --> 00:03:06.257
+Depois, cada degrau é
+mais difícil de achar.
+
+00:03:07.967 --> 00:03:10.681
+Depois de cerca de mil
+e oitocentas rodadas,
+
+00:03:10.681 --> 00:03:14.135
+ele chega ao melhor resultado
+conhecido para este teste.
+
+00:03:14.135 --> 00:03:18.577
+Em um núcleo de processador, isso leva
+cerca de um centésimo de segundo.
+
+00:03:21.200 --> 00:03:23.524
+Este ciclo não sabe o que é um pedido.
+
+00:03:23.524 --> 00:03:27.070
+Troque os dados, e o mesmo
+motor planeja outros trabalhos.
+
+00:03:27.233 --> 00:03:32.033
+Uma cervejaria, onde a troca é um ciclo
+de limpeza entre estilos de cerveja.
+
+00:03:32.233 --> 00:03:36.193
+Uma fazenda de impressão 3D,
+onde a troca é de filamento.
+
+00:03:37.233 --> 00:03:42.087
+Uma GPU servindo modelos de IA,
+onde a troca é carregar um modelo,
+
+00:03:42.087 --> 00:03:46.573
+e recusar uma requisição significa
+pagar um serviço de nuvem.
+
+00:03:46.800 --> 00:03:51.255
+Onde houver trabalho esperando por um
+recurso, e a troca tiver um preço,
+
+00:03:51.255 --> 00:03:53.050
+os mesmos três passos servem.
+
+00:03:54.767 --> 00:03:57.697
+Destruir. Reconstruir.
+Ficar com o que é melhor.
+
+00:03:58.000 --> 00:04:01.500
+O motor roda logo abaixo
+deste vídeo. Experimente.

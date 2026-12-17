@@ -1,10 +1,10 @@
 # Iterated Greedy Scheduling
 
 **A metaheuristic from a 2015 thesis, rebuilt in Rust and running in your
-browser.** [Watch the two-minute film and run the solver live
-→](https://alexmarinho.github.io/IG/)
+browser.** [Watch the four-minute film on how it works and run the solver
+live →](https://alexmarinho.github.io/IG/)
 
-[![Order matters: a still from the film, linking to the live page](docs/assets/hero-poster-en.png)](https://alexmarinho.github.io/IG/)
+[![Iterated Greedy, destroy and rebuild: a still from the film, linking to the live page](docs/assets/hero-poster-en.png)](https://alexmarinho.github.io/IG/)
 
 One machine, a queue of orders, and a price for every choice: changeovers
 between product families, lateness against promised dates, and the option to
