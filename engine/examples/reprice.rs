@@ -16,12 +16,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let usage = "usage: reprice <instance.csv> <comma-separated job ids>";
     let inst = Instance::parse(Path::new(args.first().expect(usage))).expect("instance");
-    let order: Vec<u32> = args
-        .get(1)
-        .expect(usage)
-        .split(',')
-        .map(|t| t.trim().parse().expect("job id"))
-        .collect();
+    let order: Vec<u32> = args.get(1).expect(usage).split(',').map(|t| t.trim().parse().expect("job id")).collect();
     let mut s = State::all_rejected(&inst);
     for (pos, &jid) in order.iter().enumerate() {
         assert!((jid as usize) < inst.n() && !s.in_seq[jid as usize], "bad or repeated job id {jid}");
