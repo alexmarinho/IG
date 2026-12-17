@@ -16,7 +16,7 @@ pub use crate::rng::Rng;
 const RAMP: u64 = 30;
 
 /// Where each iteration starts from.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Accept {
     /// The solution the previous iteration left, better or worse.
     Current,
