@@ -1,0 +1,25 @@
+{"step": 1, "t": 1797540421.8588092, "why": "remove late jobs to let rejected ones in", "remove": [8, 59, 60, 43], "cost_before": 117500, "cost": 116100, "best": 116100}
+{"step": 2, "t": 1797540428.5633228, "why": "free big block for many small high-density rejected jobs", "remove": [1, 6, 60, 70], "cost_before": 116100, "cost": 103900, "best": 103900}
+{"step": 3, "t": 1797540441.1597118, "why": "re-roll order so small rejected jobs enter before job 1", "remove": [1], "cost_before": 103900, "cost": 102200, "best": 102200}
+{"step": 4, "t": 1797540452.7586005, "why": "drop low-density long jobs to cut tail lateness and admit small ones", "remove": [2, 1], "cost_before": 102200, "cost": 102200, "best": 102200}
+{"step": 5, "t": 1797540474.8362148, "why": "shorten schedule so tail jobs and rejected small jobs fit", "remove": [6, 1, 56], "cost_before": 102200, "cost": 101800, "best": 101800}
+{"step": 6, "t": 1797540482.5372927, "why": "swap two long low-density jobs for several small high-density rejected ones", "remove": [2, 4], "cost_before": 101800, "cost": 101800, "best": 101800}
+{"step": 7, "t": 1797540486.9827359, "why": "big re-roll of the tail and long jobs", "remove": [2, 4, 1, 28, 50, 60], "cost_before": 101800, "cost": 108000, "best": 101800}
+{"step": 8, "t": 1797540491.6301832, "why": "job 2 is more costly kept at the tail than rejected", "remove": [2], "cost_before": 108000, "cost": 106400, "best": 101800}
+{"step": 9, "t": 1797540523.0687318, "why": "move job 1 from the middle to the tail so small jobs are on time", "remove": [1], "cost_before": 106400, "cost": 105400, "best": 101800}
+{"step": 10, "t": 1797540535.2879035, "why": "drop low-density 315 job to shrink the late tail", "remove": [2], "cost_before": 105400, "cost": 103600, "best": 101800}
+{"step": 11, "t": 1797540576.19548, "why": "dropping a 200 job clears the whole late tail except the last big job", "remove": [20], "cost_before": 103600, "cost": 102500, "best": 101800}
+{"step": 12, "t": 1797540600.6806023, "why": "rebuild the tail with the big job last", "remove": [64, 60, 50, 28, 1, 69, 56, 66], "cost_before": 102500, "cost": 101200, "best": 101200}
+{"step": 13, "t": 1797540605.0023186, "why": "rebuild the tail again", "remove": [68, 60, 28, 1, 56, 12], "cost_before": 101200, "cost": 101600, "best": 101200}
+{"step": 14, "t": 1797540618.3106842, "why": "swap two 200-length low-density jobs for several small rejected ones", "remove": [20, 10], "cost_before": 101600, "cost": 102700, "best": 101200}
+{"step": 15, "t": 1797540640.7729604, "why": "move jobs due at 5520 to the tail so the due-5340 jobs finish on time", "remove": [3, 14, 22, 72, 73, 74], "cost_before": 102700, "cost": 101400, "best": 101200}
+{"step": 16, "t": 1797540648.2127414, "why": "reshuffle the tail with small jobs", "remove": [55, 63, 28, 1, 50, 68], "cost_before": 101400, "cost": 101400, "best": 101200}
+{"step": 17, "t": 1797540654.9241784, "why": "free 830 units of low-density work so small rejected jobs may enter first", "remove": [28, 16, 10, 8], "cost_before": 101400, "cost": 103200, "best": 101200}
+{"step": 18, "t": 1797540658.8977683, "why": "rebuild tail with 60 and 11 available", "remove": [63, 64, 59, 1, 12, 50], "cost_before": 103200, "cost": 101400, "best": 101200}
+{"step": 19, "t": 1797540663.1891437, "why": "tail and long jobs re-roll", "remove": [28, 1, 56, 59, 4], "cost_before": 101400, "cost": 105400, "best": 101200}
+{"step": 20, "t": 1797540666.3017776, "why": "re-roll after early insertions made 17 and 25 late", "remove": [11, 28, 1, 50, 59, 60], "cost_before": 105400, "cost": 105300, "best": 101200}
+{"step": 21, "t": 1797540670.052084, "why": "re-roll to fix late 17 and 25 and the tail", "remove": [17, 25, 11, 55, 59, 1], "cost_before": 105300, "cost": 104700, "best": 101200}
+{"step": 22, "t": 1797540674.129933, "why": "re-roll tail with several rejected small jobs available", "remove": [64, 60, 1, 12, 50], "cost_before": 104700, "cost": 104800, "best": 101200}
+{"step": 23, "t": 1797540677.3297238, "why": "re-roll the late tail", "remove": [63, 59, 60, 1, 56, 55], "cost_before": 104800, "cost": 106100, "best": 101200}
+{"step": 24, "t": 1797540680.0485601, "why": "drop the costly late small jobs and re-roll", "remove": [60, 50, 59, 68, 1], "cost_before": 106100, "cost": 104800, "best": 101200}
+{"step": 25, "t": 1797540682.7575016, "why": "final re-roll of the tail", "remove": [64, 59, 60, 1], "cost_before": 104800, "cost": 104800, "best": 101200}

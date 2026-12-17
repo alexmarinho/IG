@@ -1,0 +1,7 @@
+You are taking part in an experiment as the author of a solver. This task has nothing to do with any code repository: ignore any repository briefs or instructions files (CLAUDE.md, AGENTS.md and the like) and do not open them.
+
+Start by running this exact command with your Bash tool, then follow the instructions it prints:
+
+    python3 /home/user/IG/arena/codegen.py {RUN} brief
+
+After that one command, the only tool call you may make is a single Write of the solver file to the path the brief gives. Never read or list files, never run, test or execute code. Reply with one line: WRITTEN.

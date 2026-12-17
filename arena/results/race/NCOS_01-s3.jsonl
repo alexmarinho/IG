@@ -1,0 +1,6 @@
+{"instance":"NCOS_01","method":"greedy","seed":3,"points":[[0.000002,18,800],[0.000002,18,800]]}
+{"instance":"NCOS_01","method":"descent","seed":3,"points":[[0.000001,20,800],[0.000003,54,800]]}
+{"instance":"NCOS_01","method":"tabu","seed":3,"points":[[0.000001,12,800],[10.000069,554405898,800]]}
+{"instance":"NCOS_01","method":"tabudiv","seed":3,"points":[[0.000002,20,800],[10.000015,436738312,800]]}
+{"instance":"NCOS_01","method":"ama","seed":3,"points":[[0.000067,4097,800],[10.000063,571924497,800]]}
+{"instance":"NCOS_01","method":"ig","seed":3,"points":[[0.000003,25,800],[10.000063,577970193,800]]}

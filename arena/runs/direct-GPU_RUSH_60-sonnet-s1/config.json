@@ -1,0 +1,9 @@
+{
+ "mode": "direct",
+ "instance": "masclib-gpu/GPU_RUSH_60.csv",
+ "model": "sonnet",
+ "seed": 1,
+ "steps": 10,
+ "k": 8,
+ "created": 1797540340.5310242
+}

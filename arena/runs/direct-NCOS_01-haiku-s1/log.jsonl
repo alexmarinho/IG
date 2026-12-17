@@ -1,0 +1,1 @@
+{"step": 1, "t": 1797543796.4445176, "why": "Accept only the two 300-reject jobs 7 and 3 in EDD-like order with zero lateness; other jobs are indifferent at equal cost.", "candidates": [[7, 3], [3, 7], [7, 3, 0], [7, 3, 6], [7, 3, 1], [7, 3, 4], [7, 3, 5], [7, 3, 2]], "costs": [8000, 8000, 10400, 8000, 16600, 16900, 8000, 8000], "best": 8000}

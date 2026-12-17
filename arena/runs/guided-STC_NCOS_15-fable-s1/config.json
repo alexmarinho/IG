@@ -1,0 +1,9 @@
+{
+ "mode": "guided",
+ "instance": "masclib/STC_NCOS_15.csv",
+ "model": "fable",
+ "seed": 1,
+ "steps": 25,
+ "dmax": 8,
+ "created": 1797537188.7281053
+}

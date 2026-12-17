@@ -1,0 +1,1 @@
+{"step": 1, "t": 1797538087.5263906, "why": "Accept only the two high-reject jobs on time; lower bound is 800.", "candidates": [[7, 3], [3, 7], [0, 1, 4, 7, 3], [6, 5, 7, 3, 2]], "costs": [8000, 8000, 8000, 8000], "best": 8000}

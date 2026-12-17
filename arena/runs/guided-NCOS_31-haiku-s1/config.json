@@ -1,0 +1,9 @@
+{
+ "mode": "guided",
+ "instance": "masclib/NCOS_31.csv",
+ "model": "haiku",
+ "seed": 1,
+ "steps": 25,
+ "dmax": 8,
+ "created": 1797540341.7859688
+}
