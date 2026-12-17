@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ig-scheduler"
-version = "1.0.0"
+version = "1.1.0"
 description = "Iterated Greedy for single-machine scheduling with rejection (OAS / MaScLib) — zero-dependency Python engine"
 readme = "python/README.md"
 license = "GPL-3.0-only"

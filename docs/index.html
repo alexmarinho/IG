@@ -5662,10 +5662,9 @@ function onWinResize(fn){
     return evals;
   }
 
-  /* FNV-1a over the id's characters. The seed used id.length, so 'descent' and
-     'tabudiv' — both seven characters — drew the identical stream and were not
-     independent runs. The Studio's copy of this racer was fixed in 7eff5f8;
-     this figure carries its own implementation and still had the collision. */
+  /* FNV-1a over the id's characters, so each racer draws its own stream.
+     Seeding from id.length gave 'descent' and 'tabudiv', both seven
+     characters, the identical stream. */
   function hashRacerId(id) {
     let h = 0x811c9dc5;
     for (let i = 0; i < id.length; i += 1) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193); }
@@ -6324,7 +6323,7 @@ function onWinResize(fn){
 
    THE ENGINE. `docs/engine/race-worker.js` is a classic worker (this page has
    no module system: eleven plain <script> blocks, zero imports) that fetches
-   `docs/engine/ig_core.wasm` — the same 116,610-byte Rust build the benchmark
+   `docs/engine/ig_core.wasm` — the same Rust build the benchmark
    above was scored with, published as a fetchable file by
    .github/workflows/deploy-studio.yml — and drives its eight `race_*` exports
    round-robin over one instance CSV. Nothing is embedded and nothing is
