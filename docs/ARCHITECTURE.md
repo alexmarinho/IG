@@ -36,19 +36,25 @@ hard deadline (`END_MAX`). It is defined in `engine/src/eval.rs` and
 `engine/src/ops.rs`, parsed by `engine/src/instance.rs`, and prose-explained in
 [`algorithm.md`](algorithm.md).
 
-**The units trap, before anything else.** `engine/src/instance.rs:81-84`
-distinguishes two parsers:
+**The units trap, before anything else.** `engine/src/instance.rs` reads two
+kinds of field:
 
-| helper | fields | scale |
+| reader | fields | scale |
 |---|---|---|
-| `getd` | `SETUP_COST`, `MODE_COST`, `UNPERFORMED_COST`, `TARDINESS_VARIABLE_COST`, `EARLINESS_VARIABLE_COST` | **deci — multiplied by 10** |
-| `geti` | `SETUP_TIME`, `PROCESSING_TIME`, `START_MIN`, `DUE_TIME`, `END_MAX`, `ACTIVITY_ID`, `SETUP_STATE`, `FROM_STATE`, `TO_STATE`, `INITIAL_SETUP_STATE` | raw |
+| `Row::deci` | `SETUP_COST`, `MODE_COST`, `UNPERFORMED_COST`, `TARDINESS_VARIABLE_COST`, `EARLINESS_VARIABLE_COST` | **deci — multiplied by 10** |
+| `Row::int`, `duration`, `index` | `SETUP_TIME`, `PROCESSING_TIME`, `START_MIN`, `DUE_TIME`, `END_MAX`, `ACTIVITY_ID`, `SETUP_STATE`, `FROM_STATE`, `TO_STATE`, `INITIAL_SETUP_STATE` | raw |
+
+Both read the decimal text exactly, without a float. A time with a fraction, a
+cost finer than 0.1, a negative id or duration, or a second row for the same
+activity is refused with its line number rather than rounded or overwritten.
+`python/ig_scheduler.py` reads files the same way, and its tests mirror the
+Rust parser's.
 
 **All money is deci; all time is raw.** So `State::total()` and
 `Outcome::best_cost` are deci, while `Params::target` is in *data* units —
 `solve()` multiplies it by 10 internally. Passing a deci value as `--target`
 silently searches for a goal ten times too high. The reason deci exists is in
-[`../RESULTS.md`](../RESULTS.md) line 11: the data carries 0.1-granular
+[`../RESULTS.md`](../RESULTS.md): the data carries 0.1-granular
 tardiness weights, and the 2017 Python read `0.8` as a float and diverged on the
 500-job set.
 
@@ -70,7 +76,7 @@ One line per top-level entry. Counts are `ls`-measured, not quoted.
 | `masclib-domains/` | 15 synthetic scenario CSVs (kitchen, surgery, 3D-print farm, coffee roastery, brewery — 3 sizes each) from `tools/gen_*.py`. |
 | `masclib-llm/` | 56 `.llm.json` semantic overlays re-reading existing instances as model-serving problems **without changing a single number** — metadata only, never priced. Covers all 44 `masclib/`, the 3 GPU and 9 of the 15 domain instances; kitchen and surgery have none. |
 | `benchmark.json` | The 2015 best-known objective values, keyed by instance. The scorecard's reference column and the payload builders' metadata source. |
-| `docs/` | The published site (`index.html`, `studio-app.html`), this file, `algorithm.md`, `gpu-serving.md`, `monografia-2015.pdf`, `assets/`. |
+| `docs/` | The published site (`index.html`, `studio-app.html`), this file, `algorithm.md`, `gpu-serving.md`, `monografia-2015.pdf`, `assets/`, and `engine/`: the WebAssembly build, its worker and the instance CSVs the homepage's in-browser run loads. |
 | `studio/` | The browser analytics workspace: a zero-npm-dependency app, its generated engine payload, the scientific notebooks, and 68 tests. |
 | `google-sheets/` | The spreadsheet laboratory: Apps Script sources, the generated `Payload.gs`, the downloadable `.xlsx`, and contract tests. |
 | `factory/` | The destroy-operator evolution harness (LLM and offline backends). Off the validated path; its headline result is a documented null. |
@@ -108,7 +114,7 @@ flowchart TD
 
     subgraph TARGETS["Two compile targets, one crate"]
         CLI["native bin ig<br/>cargo build --release<br/>default features = cli"]
-        WASM["engine/target/.../ig_core.wasm<br/>--target wasm32-unknown-unknown<br/>--no-default-features<br/>hand-rolled C ABI, no wasm-bindgen<br/>116,610 B today · GITIGNORED"]
+        WASM["engine/target/.../ig_core.wasm<br/>--target wasm32-unknown-unknown<br/>--no-default-features<br/>hand-rolled C ABI, no wasm-bindgen<br/>GITIGNORED"]
     end
 
     RS --> CLI
@@ -117,6 +123,7 @@ flowchart TD
     subgraph PROMOTE["Promotion: the .wasm becomes committed base64 TEXT"]
         SP["studio/src/generated/<br/>engine-payload.js + payload-parts/*.js<br/>base64 wasm chunks + gzipped catalog chunks<br/>built by studio/scripts/build-engine-payload.mjs"]
         GP["google-sheets/generated/Payload.gs<br/>built by google-sheets/scripts/build-payload.mjs"]
+        DE["docs/engine/ig_core.wasm + instances/<br/>copied by deploy-studio on master"]
     end
 
     WASM --> SP
@@ -126,16 +133,20 @@ flowchart TD
     BK --> SP
     M1 --> GP
     BK --> GP
+    WASM --> DE
+    M1 --> DE
+    M2 --> DE
 
     subgraph SURFACES["Surfaces"]
-        SA["docs/studio-app.html · 2,022,462 B<br/>= studio/dist/index.html + 1,137-byte hosted shell<br/>runs the wasm in a Blob Web Worker"]
-        IX["docs/index.html<br/>the teaching page — its own float JS evaluator,<br/>embeds NO wasm, iframes the Studio"]
+        SA["docs/studio-app.html<br/>= studio/dist/index.html + 1,137-byte hosted shell<br/>runs the wasm in a Blob Web Worker"]
+        IX["docs/index.html<br/>the teaching page — float JS evaluators for its demos,<br/>the six-method race on docs/engine/ in a worker,<br/>iframes the Studio"]
         GS["google-sheets/ Apps Script<br/>WebAssembly.Module inside the V8 runtime<br/>+ .xlsx analytics snapshot"]
         NB["studio/notebooks/ · Colab EN + PT-BR<br/>drives the Python reference"]
         FILM["the film<br/>built outside this repository<br/>from the page, the scorecard<br/>and real engine traces"]
     end
 
     SP --> SA
+    DE --> IX
     SA -.->|iframe| IX
     GP --> GS
     PY --> NB
@@ -161,7 +172,8 @@ Every CSV is `ILOG_DATA_SCHEMA,MASC,1.0`: sectioned rows where each
 `SECTION|NAMES,...` header declares the columns of the `SECTION,...` rows that
 follow. `engine/src/instance.rs` is the only parser in the Rust path and it
 *rejects* files it cannot honour exactly — `golden.rs` has dedicated tests
-`rejects_multi_mode_files` and `rejects_multi_resource_files`.
+`rejects_multi_mode_files` and `rejects_multi_resource_files`, and the parser's
+own tests cover the rest of what it refuses.
 
 `masclib/` is data of record and must not be regenerated. `masclib-gpu/` and
 `masclib-domains/` are synthetic but committed, because reproducibility of the
@@ -196,9 +208,14 @@ implementation produced, across every instance flavour:
 Any semantic drift in *either* engine breaks the test. This is the edge the SVG
 draws as a green `=` between the two core boxes.
 
-The layer beneath it is `engine/src/eval.rs:367`: 500 random
-insert/replace/remove operations from `Rng::new(42)`, where the incremental
-prediction must equal a from-scratch brute-force evaluation at **every** step.
+The layer beneath it is in `engine/src/eval.rs` and `ops.rs`: random walks of
+edits in which every incremental price, for all four kinds of move, must equal
+a from-scratch evaluation (`brute` in `engine/src/testing.rs`), on fixtures
+whose deadlines bind and on one with negative costs. Above it,
+`engine/tests/pins.rs` pins whole fixed-seed runs (Iterated Greedy on five real
+instances, a full race, the sampled neighbourhood scans on two 500-job
+instances), so a change that alters any search fails even if every price is
+still right.
 
 ### Stage 3 — two compile targets from one crate
 
@@ -217,8 +234,8 @@ RUSTFLAGS="-C panic=abort" cargo build --release \
   --manifest-path engine/Cargo.toml
 ```
 
-`engine/src/lib.rs:7` gates `pub mod wasm` on `#[cfg(target_arch = "wasm32")]`
-and line 13 gates `pub use solver::solve` on `not(wasm32)` — so the two targets
+`engine/src/lib.rs` gates `pub mod wasm` on `#[cfg(target_arch = "wasm32")]`
+and `pub use solver::solve` on `not(wasm32)` — so the two targets
 export genuinely different surfaces from the same sources. The WASM side is a
 hand-rolled C ABI (19 `#[no_mangle] pub extern "C"` functions across
 `wasm_alloc`, `inst_*`, `run_*` and `race_*`), with **no `wasm-bindgen`**:
@@ -233,16 +250,16 @@ nothing in the browser path needs a JS toolchain to bind.
 This is the step that surprises people, and the reason `engine/target/` being
 gitignored does not break a fresh clone.
 
-The `.wasm` binary is never committed and never fetched over the network.
-Instead each payload builder base64-encodes it, gzips the instance catalog, and
-splits both into ~6,000-character chunks written as ES modules or `.gs` files —
-because, per `build-engine-payload.mjs:50`, high-entropy base64 has to survive
+The build under `engine/target/` is gitignored, and reaches the surfaces in two
+committed forms. The Studio and the spreadsheet carry it as text: each payload
+builder base64-encodes it, gzips the instance catalog, and splits both into
+~6,000-character chunks written as ES modules or `.gs` files — because, as the
+comment in `build-engine-payload.mjs` says, high-entropy base64 has to survive
 transcription through text-only channels. Those chunk files **are committed**.
-
-Verified on 2026-07-26: the base64 embedded in `studio/src/generated/engine-payload.js`
-decodes to exactly the 116,610 bytes of
-`engine/target/wasm32-unknown-unknown/release/ig_core.wasm`, byte-for-byte
-(sha256 prefix `802eaea4de4b637c`).
+The homepage's in-browser run fetches it as a file instead:
+`deploy-studio.yml` copies the build to `docs/engine/ig_core.wasm`, and the
+instance CSVs to `docs/engine/instances/`, on every push to `master` that
+touches the engine or the data.
 
 ```bash
 # regenerate the Studio payload (needs the wasm built first)
@@ -254,7 +271,7 @@ npm --prefix studio run payload
 node google-sheets/scripts/build-payload.mjs
 ```
 
-Same principle, different consumer: `google-sheets/generated/Payload.gs` (217,869 B)
+Same principle, different consumer: `google-sheets/generated/Payload.gs`
 carries the wasm plus a gzipped catalog of `masclib/` + `masclib-gpu/` only — the
 domain instances are not shipped to the spreadsheet.
 
@@ -268,12 +285,14 @@ rather than trusting it, because the homepage iframe depends on it. At runtime
 `worker-runtime.js`, which `atob`s the payload and calls
 `WebAssembly.instantiate` — no fetch, no CDN, no server.
 
-**`docs/index.html`** is the teaching page, and it is *not* an engine surface.
-It embeds no wasm at all (grep for `wasmBase64|WASM_B64|AGFzbQ` returns zero
-hits). It carries its own floating-point `evaluate()` at line 1627 over a
-five-job demo dataset, and delegates real solving to the Studio in an iframe.
-Treat its evaluator as an illustration, not as the objective — it has no
-fixed-point arithmetic and no `END_MAX` feasibility check.
+**`docs/index.html`** is the teaching page. Its demos and its race-lab figure
+carry their own floating-point evaluators (`evaluate()` and `costOnly()`) over
+small seeded datasets. Treat those as illustrations, not as the objective —
+they have no fixed-point arithmetic and no `END_MAX` feasibility check. Its
+in-browser run (`#m-run`) *is* an engine surface: `docs/engine/race-worker.js`
+fetches `docs/engine/ig_core.wasm` and races the six methods on a real
+instance from `docs/engine/instances/`. Deeper solving is delegated to the
+Studio in an iframe.
 
 **`google-sheets/`** runs the same wasm inside Apps Script's V8 runtime
 (`apps-script/Engine.gs:125`, `new WebAssembly.Module(wasmBytes)`), unzipping
@@ -290,7 +309,7 @@ the actual path is `studio/notebooks/`.
 
 ---
 
-## The objective is implemented five times — and four of them are checked
+## The objective is implemented six times — and four of them are checked
 
 [`../RESULTS.md`](../RESULTS.md) describes three verification layers. That
 undercounts what is actually in the tree, so here is the full census. This
@@ -299,11 +318,12 @@ break, and the one thing that will not.
 
 | # | Implementation | Cross-checked by | Arithmetic |
 |---|---|---|---|
-| 1 | `engine/src/eval.rs`, `ops.rs` | `eval.rs:367 incremental_matches_bruteforce`, `ops.rs:251 new_pricers_match_bruteforce` — 500 random insert/replace/remove ops, incremental must equal from-scratch every step | deci fixed-point |
-| 2 | `python/ig_scheduler.py` | `engine/tests/golden.rs::matches_python_reference_costs` (exact) | deci fixed-point |
-| 3 | `studio/src/race/evaluate.js` + `studio/src/data/instance.js::evaluateSchedule` | `studio/tests/race/evaluate.test.mjs` against the WASM engine over 6 instances, `CLOSURE_TOLERANCE = 0.051`; **and live in-browser** at `studio/src/app.js:730 assertClosure`, which raises a visible *"Objective identity mismatch"* error | float, tolerance-bounded |
-| 4 | `google-sheets/apps-script/Model.gs:148 IG_evaluateOrder_` | `google-sheets/tests/engine.test.mjs` — loads the Apps Script sources into a sandbox with injected globals, instantiates the *real* payload wasm, and compares the two (lines 138, 162, 170); `Engine.gs:240` additionally cross-checks the canonical and independent parsers on job count | deci via `IG_deci_` |
-| 5 | `docs/index.html:1627 evaluate()` | **nothing** | float |
+| 1 | `engine/src/eval.rs`, `ops.rs` | `brute` in `engine/src/testing.rs`: random edit walks in which every incremental price must equal the from-scratch cost, plus the fixed-seed runs in `engine/tests/pins.rs` | deci fixed-point |
+| 2 | `python/ig_scheduler.py` | `engine/tests/golden.rs::matches_python_reference_costs` (exact), and `python/test_ig_scheduler.py`, whose parser tests mirror the Rust ones | deci fixed-point |
+| 3 | `studio/src/race/evaluate.js` + `studio/src/data/instance.js::evaluateSchedule` | `studio/tests/race/evaluate.test.mjs` against the WASM engine over 6 instances, `CLOSURE_TOLERANCE = 0.051`; **and live in-browser** in `assertClosure` (`studio/src/app.js`), which raises a visible *"Objective identity mismatch"* error | float, tolerance-bounded |
+| 4 | `IG_evaluateOrder_` in `google-sheets/apps-script/Model.gs` | `google-sheets/tests/engine.test.mjs` — loads the Apps Script sources into a sandbox with injected globals, instantiates the *real* payload wasm, and compares the two; `Engine.gs` additionally cross-checks the canonical and independent parsers on job count | deci via `IG_deci_` |
+| 5 | `evaluate()` in `docs/index.html` (the teaching demos) | **nothing** | float |
+| 6 | `costOnly()` in `docs/index.html` (the race-lab figure) | **nothing** | float |
 
 Two things follow.
 
@@ -314,8 +334,8 @@ explains why the file was kept after the six methods moved into Rust — *"it is
 the only remaining check that the number the page prints means what the page
 says it means."*
 
-Second, implementation 5 is unguarded, and it is the one the film executes (see
-below). Its `total` also *includes* processing cost, where the film's on-screen
+Second, implementations 5 and 6 are unguarded, and 5 is the one the film
+executes (see below). Its `total` also *includes* processing cost, where the film's on-screen
 bill deliberately excludes it. Both are defensible; they are not the same
 number. Do not treat `docs/index.html`'s evaluator as authoritative.
 
@@ -334,6 +354,7 @@ number. Do not treat `docs/index.html`'s evaluator as authoritative.
 | `google-sheets/generated/sample-data.json` | `google-sheets/scripts/generate-sample.mjs` | generated, **committed** |
 | `google-sheets/dist/ig-scheduling-lab.xlsx` | `google-sheets/scripts/build-workbook.mjs` | generated, **committed** (the sole `dist/` exception) |
 | `docs/studio-app.html` | `studio/scripts/build.mjs` → `make-hosted-embed.mjs` | generated, **committed**, and auto-committed by CI |
+| `docs/engine/ig_core.wasm`, `docs/engine/instances/` | `cargo` and `masclib*/`, copied by `deploy-studio.yml` | generated, **committed**, and auto-committed by CI |
 | `masclib-gpu/*.csv`, `masclib-domains/*.csv` | `tools/gen_*.py` | generated once, **committed**, treat as data |
 | `masclib-llm/*.json` | `tools/generate*_llm_layers.py` | generated once, **committed** |
 | `engine/target/**` | `cargo` | generated, **gitignored** (`engine/.gitignore:1`) |
@@ -345,13 +366,15 @@ number. Do not treat `docs/index.html`'s evaluator as authoritative.
 The rule of thumb: **anything a browser must load without a network request is
 generated, then committed.** Anything a developer's toolchain can rebuild in
 seconds is gitignored. The `.wasm` is the only artefact that appears on both
-sides of that line — gitignored as a binary, committed as base64 text.
+sides of that line — gitignored under `engine/target/`, committed as base64
+text in the payloads and as the file `docs/engine/ig_core.wasm`.
 
 ### CI, and the one workflow that writes to the repo
 
 `.github/workflows/ci.yml` triggers on `push: branches: [master]` and on all
 pull requests. **Pushes to any other branch run nothing until a pull request is
-open.** In order, CI runs: `cargo test --release`; the wasm32 build; the
+open.** In order, CI runs: `cargo fmt --check` and clippy with `-D warnings`
+on the native and wasm32 targets; `cargo test --release`; the wasm32 build; the
 Python golden tests; the factory smoke tests; a *fresh* payload regeneration
 followed by `npm --prefix studio test|check|build`; the Google Sheets contract
 tests and an `.xlsx --check`; a pip-install smoke test asserting `best=800` on
@@ -365,15 +388,16 @@ therefore fails in CI at the `studio run check` step, not silently.
 
 `.github/workflows/deploy-studio.yml` triggers on pushes to `master` touching
 `studio/**`, `engine/**`, `masclib*/**` or itself, and it **commits and pushes**
-`docs/studio-app.html` and `studio/src/generated/` as
+`docs/studio-app.html`, `studio/src/generated/` and `docs/engine/` as
 `"studio: rebuild published app [skip ci]"`. `master` can therefore move
 under you after any push that touches those paths; pull before you push again.
 
 ### Reproducing the release checks
 
 ```bash
-cargo test --release --manifest-path engine/Cargo.toml   # 38 pass / 2 ignored, +4 golden, +6 race
-python3 python/test_ig_scheduler.py                      # 4 tests
+cd engine && cargo fmt --check && cargo clippy --release --all-targets -- -D warnings && cd ..
+cargo test --release --manifest-path engine/Cargo.toml   # 60 lib, 5 CLI unit, 4 golden, 3 pins, 7 race, 4 CLI
+python3 python/test_ig_scheduler.py                      # 19 tests
 python3 factory/test_factory.py
 npm --prefix studio test                                  # 68 tests
 npm --prefix studio run check
@@ -385,12 +409,8 @@ python3 google-sheets/scripts/normalize-workbook.py --check google-sheets/dist/i
 > `node --test google-sheets/tests/` (directory form, no glob) fails with
 > `MODULE_NOT_FOUND` on node v23.7.0. Use the glob, as CI does.
 
-Measured on 2026-07-26, and again on 2026-11-22: 38 passed / 2 ignored in `ig_core`, 4 golden, 6 race, 4 Python,
-3 factory, 68 Studio, 16 Google Sheets.
-
-The two `--ignored` Rust tests are `race::tabu::tests::print_golden` and
-`probe_search_progress` — developer probes, not coverage gaps. Run them with
-`cargo test --release -- --ignored`.
+Measured on 2026-12-17: 83 Rust tests (60 in `ig_core`, 5 CLI unit, 4 golden,
+3 pins, 7 race, 4 CLI), 19 Python, 3 factory, 68 Studio, 16 Google Sheets.
 
 Measured on an Apple M3 Max (14 cores), `rustc 1.97.1`, `node v23.7.0`,
 Python 3.14.3:

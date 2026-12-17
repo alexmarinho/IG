@@ -17,7 +17,7 @@ This is the delta document: what the modern engine changes relative to the origi
 
 Three independent layers, all runnable locally and in [CI](.github/workflows/ci.yml):
 
-1. **Property test vs. a brute-force oracle** (`engine/src/eval.rs`, `incremental_matches_bruteforce`; siblings in `ops.rs`) — 500 random insert/replace/remove operations; the incremental evaluator must match a from-scratch evaluation exactly, every step.
+1. **Property test vs. a brute-force oracle** (`engine/src/eval.rs`, `incremental_matches_bruteforce`; siblings in `ops.rs`) — 2,000 random edits per fixture, one of them with negative costs; after every edit, every candidate insertion, swap, removal and move must be priced exactly as a from-scratch evaluation prices it. `engine/tests/pins.rs` then replays fixed-seed runs on real instances to the evaluation.
 2. **Cross-implementation golden tests** (`engine/tests/golden.rs` ↔ `python/test_ig_scheduler.py`) — both engines price identical fixed sequences on real instances of every flavor (no-setup NCOS, timed-setup STC, cost-only-setup STC, synthetic GPU/LLM) and must agree to the deci-unit.
 3. **Benchmark validation** (`cargo run --release -- validate masclib benchmark.json`) — the search must reproduce the 2015 best-known values; CI spot-checks one instance to its exact best known, plus a best-known regression test on `NCOS_11`.
 
