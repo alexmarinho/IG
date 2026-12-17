@@ -1303,16 +1303,15 @@ footer a{color:var(--terra-ink)}
        black rectangle. It HAS sound, so it must never be given autoplay: audio
        that starts on its own is the reason browsers block autoplay at all. -->
   <figure class="hero-film">
-    <!-- aria-label, not aria-describedby: the caption it used to point at now
-         holds only the Remotion credit, which would have described the film as
-         "Created using Remotion". The label carries what the removed visible
-         caption used to say, for anyone who cannot see the poster frame. -->
+    <!-- aria-label, not aria-describedby: the caption holds only the credit,
+         which would describe the film as "Animated with Manim". The label says
+         what the film is, for anyone who cannot see the poster frame. -->
     <video id="heroFilm" controls playsinline preload="none"
       poster="assets/hero-poster-en.png" width="1920" height="1080"
-      aria-label="The problem, the wall, and the method — an introduction to Iterated Greedy">
+      aria-label="How Iterated Greedy works: destroy, rebuild, compare, shown on real runs of the engine">
       <source id="heroFilmSrc" src="assets/hero-en.mp4" type="video/mp4">
-      <!-- Captions are generated from the same beat table as the voice-over,
-           so they cannot say something the narrator does not. Deliberately NOT `default`: the film already fills
+      <!-- Captions are cut from the same frame table as the voice-over, from the
+           script the narrator reads, so they cannot say something the narrator does not. Deliberately NOT `default`: the film already fills
            the frame with its own type, and a forced caption bar would sit on top
            of it. The player's CC control turns them on. -->
       <track id="heroFilmVtt" kind="captions" srclang="en" label="English"
@@ -1325,7 +1324,7 @@ footer a{color:var(--terra-ink)}
          credit is all that is left, so it no longer needs margin-left:auto to
          reach the right edge — but it keeps it, because the rule is shared. -->
     <figcaption class="fig-cap" id="heroFilmCap">
-      <span class="fig-credit">Created using <a href="https://www.remotion.dev" target="_blank" rel="noopener">Remotion</a></span>
+      <span class="fig-credit">Animated with <a href="https://www.manim.community" target="_blank" rel="noopener">Manim</a></span>
     </figcaption>
   </figure>
 
@@ -4346,7 +4345,7 @@ function onWinResize(fn){
     "Allocation, ordering, and an explicit admit-defer-reject decision taken on predicted processing times rather than known ones.": "Alocação, ordenação e uma decisão explícita de admitir, adiar ou recusar, tomada sobre tempos de processamento previstos e não conhecidos.",
     "Position: LLM Serving Needs Mathematical Optimization and Algorithmic Foundations, Not Just Heuristics": "Posição: serving de LLM precisa de otimização matemática e fundamentos algorítmicos, não só de heurísticas",
     "Serving still routes with join-shortest-queue and schedules with FIFO; the argument that an optimisation problem sits underneath, unwritten.": "O serving ainda roteia com join-shortest-queue e escalona com FIFO; o argumento de que há um problema de otimização embaixo disso, nunca escrito.",
-    "Created using": "Criado com",
+    "Animated with": "Animado com",
     "single-machine scheduling": "sequenciamento em máquina única",
     "The problem": "O problema",
     "World": "Mundo",
@@ -8739,8 +8738,8 @@ function onWinResize(fn){
          the very first call, in EN). The EN2PT walker cannot reach it — it keys
          text nodes, and this is an attribute. */
       v.setAttribute("aria-label", lang === "pt"
-        ? "O problema, a parede e o método — uma introdução ao Iterated Greedy"
-        : "The problem, the wall, and the method — an introduction to Iterated Greedy");
+        ? "Como o Iterated Greedy funciona: destruir, reconstruir, comparar, em execuções reais do motor"
+        : "How Iterated Greedy works: destroy, rebuild, compare, shown on real runs of the engine");
       if (src.getAttribute("src") === want) return;
       var wasPlaying = !v.paused && !v.ended;
       /* If the viewer had turned captions on, switching language must not turn

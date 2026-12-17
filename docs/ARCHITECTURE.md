@@ -435,14 +435,18 @@ quality number without its protocol**: `NCOS_31` legitimately reads 9,420
 
 ## The film
 
-The film at the top of the page (about two minutes, English and Portuguese,
-narrated and captioned) is made with Remotion, which is not open source, so it
-is built outside this GPL-3.0 repository. Only its rendered output is published
-here: the two videos, their posters and their caption tracks under
+The film at the top of the page (about four minutes, English and Portuguese,
+narrated and captioned) explains the algorithm: the problem, the greedy
+construction, destroy / rebuild / compare, why it works, a full-scale run and
+other work it can plan. It is animated with [Manim](https://www.manim.community)
+and voiced with the open Kokoro speech model, and it is built outside this
+repository with the rest of the production material. Only its rendered output
+is published here: the two videos, their posters and their caption tracks under
 `docs/assets/`.
 
 It follows the same invariant this document opens with. Its numbers are not
-retyped: the pricing it shows is the page's own `evaluate()` (implementation 5
-above), executed rather than reimplemented, and the convergence and
-destroy-and-rebuild steps on screen are real traces recorded from this
-repository's engine.
+retyped: every plan, price and cost on screen is a state recorded from this
+repository's engine (`solver::Run`, with each recorded cost asserted equal to
+the engine's own total), the 10-job example's optimum is proven by exhaustive
+search, and every figure the narrator says is checked against those recordings
+before the film is rendered.
