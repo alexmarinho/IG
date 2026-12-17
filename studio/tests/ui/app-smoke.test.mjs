@@ -166,7 +166,8 @@ test("order explorer renders order codes, humanized cells and sorts columns", as
   assert.match(html, /aria-sort="ascending"/); // default: order code ascending
   assert.match(html, /\(h\)/); // processing-time unit in the header
   assert.match(html, />PLA</); // localized family chip name
-  assert.match(html, /R\$ [\d.,]+\/dia/); // tardiness weight converted to R$/dia
+  assert.match(html, /R\$ [\d.,]+\/day/); // tardiness weight converted to R$ per day
+  assert.doesNotMatch(html, /\/dia\b|\(dia\)/); // no Portuguese units in the English table
   assert.match(html, /day \d+, \d{2}:\d{2}/); // scenario-calendar timestamps
   assert.match(html, /data-help-toggle/); // per-column help from vocabularyHelp
   assert.equal(codesOf(html)[0], "ORD-1001");
@@ -244,4 +245,36 @@ test("schedule page shows the final-analysis panel after a single-seed run", asy
   app.state.mode = "comparison";
   app.render();
   assert.doesNotMatch(container.innerHTML, /class="final-analysis"/);
+});
+
+test("an unknown scenario in the link falls back to the default scenario", async (t) => {
+  const container = new FakeElement();
+  const app = mountIGStudio(container, { scenario: "no-such-scenario" });
+  t.after(async () => { await app.destroy(); });
+  await app.ready;
+
+  assert.equal(app.state.status, "ready");
+  assert.equal(app.state.scenarioId, "factory");
+  assert.equal(app.state.instanceId, "STC_NCOS_31");
+});
+
+test("the experiment choice is locked while a run is in flight", async (t) => {
+  const container = new FakeElement();
+  const app = mountIGStudio(container, { page: "overview", mode: "comparison", iterationBudget: 200_000 });
+  t.after(async () => { await app.destroy(); });
+  await app.ready;
+
+  const options = (html) => [...html.matchAll(/<button class="experiment-option" data-mode="(\w+)"[^>]*>/g)];
+  assert.equal(options(container.innerHTML).length, 2);
+  assert.ok(options(container.innerHTML).every(([tag]) => !/ disabled/.test(tag)));
+
+  await app.startRun();
+  assert.equal(app.state.status, "running");
+  app.render();
+  assert.ok(options(container.innerHTML).every(([tag]) => / disabled/.test(tag)),
+    "switching mode mid-run would mark the page ready while the worker is still busy");
+
+  await app.reset();
+  assert.equal(app.state.status, "ready");
+  assert.ok(options(container.innerHTML).every(([tag]) => !/ disabled/.test(tag)));
 });

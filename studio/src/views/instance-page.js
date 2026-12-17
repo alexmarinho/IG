@@ -127,8 +127,8 @@ export const instanceView = {
     const help = scenario.vocabularyHelp || {};
     const dayLength = this.dayLength();
     const dayWord = this.t("explorer.day");
-    // The CSV stores R$/min; the app shows R$/dia, per the scenario contract.
-    const perDay = String(units.tardinessWeight || "R$/dia").replace(/^R\$/, "");
+    // The CSV stores the penalty per minute; the table shows it per day.
+    const perDay = String(units.tardinessWeight || "").replace(/^R\$/, "");
     const { key: sortKey, direction } = this.state.explorerSort;
     const rows = sortJobs(instance.jobs, sortKey, direction);
     const dayTime = (minutes) => {

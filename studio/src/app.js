@@ -1,8 +1,8 @@
 /**
  * IG Studio shell: boot, state, engine client lifecycle, run flow and event
  * binding. The render methods live in views/*.js mixins (chromeView,
- * levelsView, overviewView, scheduleView, instanceView, chartsView), which
- * are assigned onto IGStudioApp.prototype below — `this` inside any view
+ * levelsView, overviewView, scheduleView, instanceView, chartsView,
+ * racePageView), which are assigned onto IGStudioApp.prototype below — `this` inside any view
  * method is the app instance, so every helper here stays reachable.
  */
 
@@ -132,7 +132,8 @@ class IGStudioApp {
       locale: normalizeUiLocale(this.options.language),
       // Figure mode is one page by construction: the run and its result.
       page: this.options.page || (this.options.view === "run" ? "overview" : "levels"),
-      scenarioId: this.options.scenario,
+      // An unknown ?scenario= lands on the default rather than a blank page.
+      scenarioId: getScenario(this.options.scenario) ? this.options.scenario : DEFAULTS.scenario,
       instanceId: this.options.instance,
       previousView: null,
       previousScenarioStats: null,
@@ -460,13 +461,6 @@ class IGStudioApp {
   }
 
   /**
-   * Send the workspace to the page that actually shows the run in progress.
-   * Starting a run from the level picker (or from a stale results table) used
-   * to change nothing on screen but a status dot in the rail, so there was no
-   * way to tell where the answer would appear. Overview covers single and
-   * comparison runs, and falls through to the race page in race mode.
-   */
-  /**
    * Figure mode reports its document height to the host so the iframe can be
    * sized to its content: one page scroll, no nested viewport.
    *
@@ -517,6 +511,11 @@ class IGStudioApp {
     document.fonts?.ready?.then(() => schedule(document.documentElement.getBoundingClientRect().height));
   }
 
+  /**
+   * Send the workspace to the page that shows the run in progress, wherever
+   * the run was started from. Overview covers single and comparison runs, and
+   * falls through to the race page in race mode.
+   */
   showRun({ reveal = true } = {}) {
     if (!reveal) return;
     if (this.state.page !== "overview") this.state.page = "overview";
@@ -718,6 +717,7 @@ class IGStudioApp {
   }
 
   onComparisonComplete(result) {
+    if (this.state.mode === "race") return;
     this.state.comparisonResult = result;
     const ranked = [...result.runs].sort((left, right) => left.bestCost - right.bestCost || left.seed - right.seed);
     this.state.selectedRunSeed = ranked[0]?.seed ?? null;
@@ -891,7 +891,9 @@ class IGStudioApp {
     this.container.querySelector("#switch-instance-select")?.addEventListener("change", (event) => this.selectInstance(event.target.value));
     this.container.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => {
       const nextMode = button.dataset.mode;
-      if (nextMode === this.state.mode) return;
+      // The worker finishes or resets a run, never abandons it: switching mode
+      // mid-run would mark the page ready while the worker is still busy.
+      if (nextMode === this.state.mode || ["running", "paused"].includes(this.state.status)) return;
       this.state.mode = nextMode;
       this.applyRunDefaults();
       this.state.progress = null;

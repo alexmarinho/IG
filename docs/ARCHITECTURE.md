@@ -121,7 +121,7 @@ flowchart TD
     RS --> WASM
 
     subgraph PROMOTE["Promotion: the .wasm becomes committed base64 TEXT"]
-        SP["studio/src/generated/<br/>engine-payload.js + payload-parts/*.js<br/>base64 wasm chunks + gzipped catalog chunks<br/>built by studio/scripts/build-engine-payload.mjs"]
+        SP["studio/src/generated/engine-payload.js<br/>base64 wasm + gzipped catalog<br/>built by studio/scripts/build-engine-payload.mjs"]
         GP["google-sheets/generated/Payload.gs<br/>built by google-sheets/scripts/build-payload.mjs"]
         DE["docs/engine/ig_core.wasm + instances/<br/>copied by deploy-studio on master"]
     end
@@ -347,9 +347,8 @@ number. Do not treat `docs/index.html`'s evaluator as authoritative.
 
 | Path | Producer | State |
 |---|---|---|
-| `studio/src/generated/engine-payload.js`, `payload-parts/*.js` | `studio/scripts/build-engine-payload.mjs` | generated, **committed** |
+| `studio/src/generated/engine-payload.js` | `studio/scripts/build-engine-payload.mjs` | generated, **committed**, and auto-committed by CI |
 | `studio/src/generated/instance-stats.js` | `studio/scripts/build-instance-stats.mjs` | generated, **committed** |
-| `studio/src/generated/scene-assets/` | `studio/scripts/build-scene-assets.mjs` | generated, **committed** |
 | `google-sheets/generated/Payload.gs` | `google-sheets/scripts/build-payload.mjs` | generated, **committed** |
 | `google-sheets/generated/sample-data.json` | `google-sheets/scripts/generate-sample.mjs` | generated, **committed** |
 | `google-sheets/dist/ig-scheduling-lab.xlsx` | `google-sheets/scripts/build-workbook.mjs` | generated, **committed** (the sole `dist/` exception) |

@@ -36,10 +36,9 @@ export const RACE_METHOD_IDS = Object.freeze([
 ]);
 
 /**
- * Status keys by index, mirroring `engine/src/race/mod.rs` (`ST_*`). This is a
- * wire format: append, never reorder. Index 3 is reserved-and-dead — the IG
- * racer is `solver::Run`, which constructs by shuffled greedy, so nothing
- * emits `constructingEDD` any more.
+ * Status keys by index, mirroring `engine/src/race/mod.rs` (`status::*`). This
+ * is a wire format: append, never reorder. Index 3 (`constructingEDD`) is
+ * reserved: no method emits it, and the slot keeps the numbering stable.
  */
 export const RACE_STATUS_KEYS = Object.freeze([
   'preparing',
