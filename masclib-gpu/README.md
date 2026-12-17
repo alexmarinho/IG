@@ -17,7 +17,7 @@ The same optimization problem, wearing today's clothes: **one GPU serving severa
 
 Units: time in seconds; money in "credits" (1 credit ≈ $0.0001), so an RTX-3090-class marginal cost is ~0.5 credits/s and a 32B-class cloud request costs 140–420 credits.
 
-Files are standard MaScLib CSV, so **every tool in this repo consumes them unchanged** — the Rust engine, the Python rewrite, and the browser demo (picker group "GPU/LLM"):
+Files are standard MaScLib CSV, so the Rust engine, the Python reference and the Google Sheets lab read them unchanged:
 
 ```bash
 python ../tools/gen_gpu_instances.py               # regenerate (seeded)

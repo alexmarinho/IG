@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Generate .llm.json semantic layers for the masclib-domains scenario CSVs.
 
-Deterministic, standard-library only. Reads the ILOG/MASC CSVs from
-/mnt/agents/work/repo/masclib-domains and writes one <INSTANCE>.llm.json per
-instance next to this script. See TEMPLATE.md for the schema and all
-derivation rules. Re-run after any CSV regeneration.
+Deterministic, standard-library only. Reads the kitchen, surgery and 3D-print
+CSVs in masclib-domains/ and writes one <INSTANCE>.llm.json per instance to
+masclib-llm/. The derivation rules are in the code below. Re-run after any CSV
+regeneration:
+
+    python3 tools/generate_llm_layers.py
 """
 
 import csv
@@ -13,11 +15,12 @@ import os
 import statistics
 from collections import Counter, defaultdict
 
-CSV_DIR = "/mnt/agents/work/repo/masclib-domains"
-OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CSV_DIR = os.path.join(ROOT, "masclib-domains")
+OUT_DIR = os.path.join(ROOT, "masclib-llm")
 
 # ---------------------------------------------------------------------------
-# Fixed domain vocabulary (see TEMPLATE.md "Family naming rules")
+# Fixed domain vocabulary
 # ---------------------------------------------------------------------------
 
 # Kitchen / surgery family names are assigned once, by job frequency in the
@@ -89,7 +92,7 @@ def parse_csv(path):
 
 
 # ---------------------------------------------------------------------------
-# Derivation rules (deterministic — see TEMPLATE.md)
+# Derivation rules (deterministic)
 # ---------------------------------------------------------------------------
 
 def freq_name_map(counts, name_order):

@@ -31,6 +31,8 @@ Everything consumes the same CSV format, so plugging in a custom heuristic takes
   ```bash
   cargo run --release --manifest-path engine/Cargo.toml -- validate masclib benchmark.json --seconds 45
   ```
-- **Browser**: the [live demo](https://alexmarinho.github.io/IG/) runs the same Rust engine compiled to WASM on all of these instances, with per-instance personal records stored locally.
+- **Browser**: the [live page](https://alexmarinho.github.io/IG/) runs the same Rust engine compiled to WebAssembly on the 44 MaScLib instances and the 15 domain instances; the GPU instances run in the engine, the Python reference and the Google Sheets lab.
 
-Regenerate the manifests after adding instances: `python tools/llm_manifest.py`. Background on how industry solves this problem today, and where this formulation stands: [`docs/gpu-serving.md`](../docs/gpu-serving.md).
+The 15 domain instances in [`masclib-domains/`](../masclib-domains/) have manifests of their own kind: the same numbers, read in their own domain's vocabulary (kitchen stations, operating rooms, filaments, roast profiles, beer styles).
+
+Regenerate the manifests after adding instances: `python tools/llm_manifest.py` for the MaScLib and GPU instances, `python tools/generate_llm_layers.py` and `python tools/generate_extra_llm_layers.py` for the domain instances. Background on how industry solves this problem today, and where this formulation stands: [`docs/gpu-serving.md`](../docs/gpu-serving.md).
