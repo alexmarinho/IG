@@ -62,6 +62,18 @@ jobs:
           node --test google-sheets/tests/*.test.mjs
           python3 google-sheets/scripts/normalize-workbook.py --check google-sheets/dist/ig-scheduling-lab.xlsx
 
+      - name: Generated instances and manifests reproduce from their generators
+        run: |
+          python3 tools/gen_gpu_instances.py
+          python3 tools/gen_domain_instances.py
+          python3 tools/gen_print3d_instances.py
+          python3 tools/gen_extra_scenarios.py
+          python3 tools/llm_manifest.py
+          python3 tools/generate_llm_layers.py
+          python3 tools/generate_extra_llm_layers.py
+          git status --porcelain -- masclib-gpu masclib-domains masclib-llm
+          test -z "$(git status --porcelain -- masclib-gpu masclib-domains masclib-llm)"
+
       - name: Python package smoke (pip install + ig-solve reaches best known)
         run: |
           python3 -m venv /tmp/ig-venv
