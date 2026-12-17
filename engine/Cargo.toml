@@ -2,6 +2,7 @@
 name = "ig-core"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.87"
 description = "Iterated Greedy for single-machine scheduling with rejection, tardiness penalties and sequence-dependent family setups (OAS / MaScLib)"
 license = "GPL-3.0"
 
@@ -11,6 +12,10 @@ crate-type = ["cdylib", "rlib"]
 [[bin]]
 name = "ig"
 path = "src/main.rs"
+required-features = ["cli"]
+
+[[test]]
+name = "cli"
 required-features = ["cli"]
 
 [features]

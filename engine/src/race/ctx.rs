@@ -1,11 +1,17 @@
-//! `Ctx` — the only thing in the engine that may spend budget.
+//! `Ctx`: a racer's budget for one slice, and the only code that spends it.
 //!
-//! Every unit of the evaluation budget, for every method, is spent through a
-//! method on this struct. Nothing in `race/` outside this file touches the
-//! counter, which is meant to be checkable rather than merely stated:
-//! `accounting_is_confined_to_this_file` below enforces it over the whole
-//! `race/` directory, and it is the gate the architecture writes as
-//! `rg 'evals\s*(\+=|=)' engine/src/race` returning nothing.
+//! A method never touches the evaluation counter. It asks a `Ctx` to price a
+//! move, to scan for an insertion or to run a construction pass, and the `Ctx`
+//! charges for it. The test at the bottom of this file keeps it that way by
+//! checking that no other file in `race/` writes to an evaluation counter.
+//!
+//! What costs what:
+//!
+//! * one candidate priced is one evaluation, however far the pricer walked;
+//! * a candidate that pruning skipped is charged as if it had been priced, so
+//!   a run spends the same with pruning on or off;
+//! * a solution produced whole rather than by a priced move (a destruction, a
+//!   crossover child) costs one evaluation, the full pricing it stands for.
 
 use crate::eval::State;
 use crate::instance::Instance;
@@ -14,49 +20,45 @@ use crate::race::Common;
 use crate::rng::Rng;
 
 /// A slice of budget, opened around one `advance` call.
-///
-/// Every unit of budget in the whole race is spent through a method on this
-/// struct — there is no `evals += 1` anywhere in `race/`, and that is meant to
-/// be grep-able (`rg 'evals\s*(\+=|=)' engine/src/race` returns nothing).
 pub struct Ctx<'a> {
-    pub inst: &'a Instance,
-    pub common: &'a mut Common,
+    inst: &'a Instance,
+    common: &'a mut Common,
+    /// evaluations this slice may still spend; goes negative on an overshoot
     credit: i64,
+    /// the racer's evaluation count when the slice opened
     start: u64,
 }
 
 impl<'a> Ctx<'a> {
-    pub fn open(inst: &'a Instance, common: &'a mut Common, slice: i64) -> Ctx<'a> {
+    pub(super) fn open(inst: &'a Instance, common: &'a mut Common, slice: i64) -> Ctx<'a> {
         let credit = common.credit.saturating_add(slice);
         let start = common.evals;
         Ctx { inst, common, credit, start }
     }
 
-    /// Evaluations actually spent this slice (may exceed the slice: a method
-    /// only checks credit at phase boundaries, so overshoot is bounded by one
-    /// indivisible group — for Greedy, one insertion scan).
-    pub fn close(self) -> u64 {
+    /// Close the slice: carry the remaining credit (or the debt) to the next
+    /// one, and return the evaluations spent in this one.
+    pub(super) fn close(self) -> u64 {
         self.common.credit = self.credit;
         self.common.evals - self.start
     }
 
     #[inline]
-    fn charge(&mut self, k: u64) {
-        self.common.evals += k;
-        self.credit -= k as i64;
+    fn charge(&mut self, evaluations: u64) {
+        self.common.evals += evaluations;
+        self.credit -= evaluations as i64;
     }
 
-    /// One candidate priced = one unit, whether the pricer walked one job or n.
-    ///
-    /// The cutoff is *gated on `prune`*: with pruning off the pricer is handed
-    /// `i64::MAX` and returns an exact cost for every candidate. That gate is
-    /// what makes `charge_skipped`'s promise true in both directions — a run
-    /// with pruning disabled must produce the identical trace, the identical
-    /// eval count and the identical solution, and it is the only safe reading
-    /// on an instance with a negative cost term, where a partial cost is no
-    /// longer a lower bound. (Three of the five ports had this gate; the one
-    /// the canonical `Ctx` came from did not, because its method never called
-    /// `price`. The gate is the substrate's own stated invariant, so it stays.)
+    /// Whether the method may start another step: the slice has credit left
+    /// and the racer is neither finished nor out of budget. A step, once
+    /// started, runs to its end.
+    #[inline]
+    pub fn has_credit(&self) -> bool {
+        self.credit > 0 && !self.common.done && self.common.evals < self.common.budget
+    }
+
+    /// Price one move for one evaluation. The cutoff is only applied when
+    /// pruning is exact on this instance; otherwise the price is exact.
     #[inline]
     pub fn price(&mut self, s: &State, mv: Move, cutoff: i64) -> Option<i64> {
         self.charge(1);
@@ -64,249 +66,157 @@ impl<'a> Ctx<'a> {
         s.price(self.inst, mv, cutoff)
     }
 
-    /// A new incumbent that was never priced costs 1 unit — the implied full
-    /// evaluation (IG's destruction, TabuDiv's eject, AMA's crossover child).
+    /// Charge one evaluation for a solution that was produced whole and never
+    /// priced.
     #[inline]
     pub fn charge_unpriced(&mut self) {
         self.charge(1);
     }
 
-    /// Pruning is charged as if it had not happened: a scan that provably skips
-    /// `k` candidates still pays for them, so prune-on and prune-off produce
-    /// identical traces and pruning can only move wall-clock.
+    /// Charge evaluations that the Iterated Greedy engine already counted
+    /// itself. The IG racer wraps [`crate::solver::Run`], which keeps its own
+    /// counter, and settles the difference here after every iteration.
     #[inline]
-    pub fn charge_skipped(&mut self, k: u64) {
-        self.charge(k);
+    pub fn charge_engine(&mut self, evaluations: u64) {
+        self.charge(evaluations);
     }
 
-    /// `k` evaluations already counted by a sub-engine that owns its own
-    /// counter — today, `solver::Run`, whose `evaluations` field is incremented
-    /// inside `State::best_insertion` where no `Ctx` can reach. The IG racer
-    /// settles the delta after every iteration, so nothing is estimated: the
-    /// unit is the same unit, counted by the same code, in the same place.
-    ///
-    /// Deliberately not spelled `charge_skipped`: that name is a claim about
-    /// pruning and this is not one.
-    #[inline]
-    pub fn charge_engine(&mut self, k: u64) {
-        self.charge(k);
-    }
-
-    /// Best feasible insertion of `job`, charging exactly what the exhaustive
-    /// scan over all `order.len() + 1` positions costs — `State::best_insertion`
-    /// already credits the positions its cutoff skipped, which is the precedent
-    /// budget rule 3 generalizes. Same function IG's construction calls.
+    /// The cheapest feasible position for rejected job `job`, for one
+    /// evaluation per position (see [`State::best_insertion`]).
     #[inline]
     pub fn best_insertion(&mut self, s: &State, job: u32) -> Option<(usize, i64)> {
-        let mut units: u64 = 0;
-        let out = s.best_insertion(self.inst, job, &mut units, self.common.prune);
-        self.charge(units);
-        out
+        let mut evaluations: u64 = 0;
+        let found = s.best_insertion(self.inst, job, &mut evaluations, self.common.prune);
+        self.charge(evaluations);
+        found
     }
 
-    #[inline]
-    pub fn has_credit(&self) -> bool {
-        self.credit > 0 && !self.common.done && self.common.evals < self.common.budget
+    /// The greedy construction pass on `s`, charged. With `record`, every
+    /// insertion that beats the racer's best is recorded as an improvement,
+    /// stamped with the evaluation count at that insertion. The pass is one
+    /// indivisible step: on a large instance it can cost far more than a slice.
+    pub fn greedy_pass(&mut self, s: &mut State, record: bool) {
+        let before = self.common.evals;
+        let Common { rng, evals, prune, best, best_cost, best_changed, trace, .. } = &mut *self.common;
+        crate::ops::greedy_pass(self.inst, s, rng, evals, *prune, |cost, at, state| {
+            if record {
+                record_improvement(best, best_cost, best_changed, trace, cost, at, state);
+            }
+        });
+        self.credit -= (self.common.evals - before) as i64;
     }
 
-    pub fn rng(&mut self) -> &mut Rng {
-        &mut self.common.rng
-    }
-
-    /// The instance, for methods that hold a `&mut Ctx` and cannot also borrow
-    /// the field. Same reference as `ctx.inst`.
-    #[inline]
-    pub fn inst(&self) -> &'a Instance {
-        self.inst
-    }
-
-    /// Evaluations spent by this racer so far, ever. Read-only: a method may
-    /// look at the ledger, it may not write to it.
-    #[inline]
-    pub fn spent(&self) -> u64 {
-        self.common.evals
-    }
-
-    /// Whether exact cutoff pruning is available on this instance.
-    #[inline]
-    pub fn prune(&self) -> bool {
-        self.common.prune
-    }
-
-    /// The best cost found so far — Tabu's aspiration threshold.
-    #[inline]
-    pub fn best_cost(&self) -> i64 {
-        self.common.best_cost
-    }
-
-    /// The live incumbent's cost — Descent's improvement test.
-    #[inline]
-    pub fn cur_cost(&self) -> i64 {
-        self.common.cur_cost
-    }
-
-    #[inline]
-    pub fn done(&self) -> bool {
-        self.common.done
-    }
-
-    /// Record an improvement: the best solution and one trace point, when the
-    /// cost strictly beats the incumbent best.
-    ///
-    /// Deliberately *not* the live cost. Two of the five ports had `note` also
-    /// write `cur_cost` and three did not, and the three are right: a method
-    /// that notes a candidate before committing it (AMA notes its child, Tabu
-    /// notes a move it may not keep) would otherwise leave the page drawing a
-    /// cost that is not the incumbent's. Every method says what its live cost
-    /// is, explicitly, through `set_cur_cost`.
+    /// Record `s` as the racer's best if `cost` beats it, adding a point to
+    /// the improvement trace. This says nothing about the solution the method
+    /// is working on: a method may record a candidate it does not keep, so it
+    /// reports its current cost separately, through `set_cur_cost`.
     pub fn note(&mut self, cost: i64, s: &State) {
-        if cost < self.common.best_cost {
-            self.common.best_cost = cost;
-            self.common.best.clone_from(s);
-            self.common.best_changed = true;
-            let at = self.common.evals;
-            self.common.trace.push((at, cost));
-        }
+        let Common { evals, best, best_cost, best_changed, trace, .. } = &mut *self.common;
+        record_improvement(best, best_cost, best_changed, trace, cost, *evals, s);
     }
 
-    /// The live incumbent's cost — the height of this racer's marker.
+    /// Report the cost of the solution the method is working on.
     #[inline]
     pub fn set_cur_cost(&mut self, cost: i64) {
         self.common.cur_cost = cost;
         self.common.cur_changed = true;
     }
 
+    /// Report what the method is doing: a [`crate::race::status`] key and its
+    /// argument.
     pub fn status(&mut self, key: u32, arg: u32) {
         self.common.status_key = key;
         self.common.status_arg = arg;
     }
 
-    /// `phase_arg` for the snapshot: d_eff (IG) / tenure (Tabu) / population (AMA).
-    #[inline]
-    pub fn set_phase_arg(&mut self, arg: u32) {
-        self.common.phase_arg = arg;
-    }
-
-    /// The method has nothing left to do (not the same as running out of budget).
-    pub fn finish(&mut self, key: u32) {
+    /// The method has nothing left to try, which is not the same as running
+    /// out of budget. Leaves `key` and `arg` as the racer's final status.
+    pub fn finish(&mut self, key: u32, arg: u32) {
         self.common.done = true;
-        self.common.status_key = key;
-        self.common.status_arg = 0;
+        self.status(key, arg);
     }
 
-    /// `finish`, keeping an argument on the status (Tabu reports the iteration
-    /// it got stuck at).
-    pub fn finish_with(&mut self, key: u32, arg: u32) {
-        self.common.done = true;
-        self.common.status_key = key;
-        self.common.status_arg = arg;
-    }
-
-    // -- the scratch rejected set -------------------------------------------
-
-    /// Refresh the scratch rejected set from `s`. Called unconditionally after
-    /// every commit; see `State::rejected_into`.
-    pub fn refresh_rejected(&mut self, s: &State) {
-        s.rejected_into(&mut self.common.rej);
+    pub fn rng(&mut self) -> &mut Rng {
+        &mut self.common.rng
     }
 
     #[inline]
-    pub fn rej_len(&self) -> usize {
-        self.common.rej.len()
+    pub fn inst(&self) -> &'a Instance {
+        self.inst
     }
 
+    /// Evaluations this racer has spent so far.
     #[inline]
-    pub fn rej_at(&self, i: usize) -> u32 {
-        self.common.rej[i]
+    pub fn spent(&self) -> u64 {
+        self.common.evals
     }
 
-    // -- the shared passes, charged -----------------------------------------
-
-    /// The shared greedy construction, charged through the same counter.
-    ///
-    /// `note` mirrors the JS callback argument of `greedyPass`: Descent and
-    /// Tabu record every accepted insertion, AMA and IG pass none. Indivisible
-    /// by design (see the slice rule): on a large instance the first slice of a
-    /// method that builds can cost far more than the slice asked for. The racer
-    /// reports what it actually spent.
-    pub fn greedy_pass(&mut self, s: &mut State, note: bool) {
-        let before = self.common.evals;
-        let inst = self.inst;
-        {
-            let Common {
-                rng,
-                evals,
-                prune,
-                best,
-                best_cost,
-                best_changed,
-                trace,
-                ..
-            } = &mut *self.common;
-            crate::ops::greedy_pass(inst, s, rng, evals, *prune, |cost, at, st| {
-                // `note == false` is the JS `greedyPass(sol, rng, null)`: the
-                // pass must not touch the best at all, or AMA's and IG's
-                // comparisons would shift under them.
-                if note && cost < *best_cost {
-                    *best_cost = cost;
-                    best.clone_from(st);
-                    *best_changed = true;
-                    trace.push((at, cost));
-                }
-            });
-        }
-        self.credit -= (self.common.evals - before) as i64;
+    /// Whether cutoff pruning is on for this racer.
+    #[inline]
+    pub fn prune(&self) -> bool {
+        self.common.prune
     }
 
-    /// The shared swap phase (scheduled <-> rejected), charged.
-    pub fn permute_pass(&mut self, s: &mut State) {
-        let before = self.common.evals;
-        let inst = self.inst;
-        let Common { rng, evals, prune, .. } = &mut *self.common;
-        crate::ops::permute_pass(inst, s, rng, evals, *prune);
-        self.credit -= (self.common.evals - before) as i64;
+    /// The racer's best cost so far.
+    #[inline]
+    pub fn best_cost(&self) -> i64 {
+        self.common.best_cost
+    }
+
+    /// The cost last reported through `set_cur_cost`.
+    #[inline]
+    pub fn cur_cost(&self) -> i64 {
+        self.common.cur_cost
+    }
+}
+
+/// The one place a racer's best is updated. A free function over the fields
+/// it needs, so the greedy pass can call it while the PRNG and the counter are
+/// borrowed.
+fn record_improvement(
+    best: &mut State,
+    best_cost: &mut i64,
+    best_changed: &mut bool,
+    trace: &mut Vec<(u64, i64)>,
+    cost: i64,
+    at: u64,
+    s: &State,
+) {
+    if cost < *best_cost {
+        *best_cost = cost;
+        best.clone_from(s);
+        *best_changed = true;
+        trace.push((at, cost));
     }
 }
 
 #[cfg(test)]
 mod tests {
-    /// The budget-accounting gate: no file in `race/` other than this one may
-    /// touch an evaluation counter. Comment lines are exempt (`greedy.rs`
-    /// quotes the JavaScript it was ported from, which does its own counting).
+    /// No file in `race/` other than this one may write to an evaluation
+    /// counter. Comment lines are exempt.
     #[test]
     fn accounting_is_confined_to_this_file() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/race");
         let mut offenders = Vec::new();
-        let mut stack = vec![dir];
-        while let Some(d) = stack.pop() {
-            for entry in std::fs::read_dir(&d).expect("read race/") {
-                let path = entry.expect("dir entry").path();
-                if path.is_dir() {
-                    stack.push(path);
+        let mut checked = 0;
+        for entry in std::fs::read_dir(&dir).expect("read race/") {
+            let path = entry.expect("dir entry").path();
+            if path.extension().is_none_or(|e| e != "rs") || path.file_name().is_some_and(|f| f == "ctx.rs") {
+                continue;
+            }
+            checked += 1;
+            let text = std::fs::read_to_string(&path).expect("read source");
+            for (i, line) in text.lines().enumerate() {
+                let code = line.trim_start();
+                if code.starts_with("//") {
                     continue;
                 }
-                if path.extension().map_or(true, |e| e != "rs") {
-                    continue;
-                }
-                if path.file_name().is_some_and(|f| f == "ctx.rs") {
-                    continue;
-                }
-                let text = std::fs::read_to_string(&path).expect("read source");
-                for (i, line) in text.lines().enumerate() {
-                    let code = line.trim_start();
-                    if code.starts_with("//") {
-                        continue;
-                    }
-                    if code.contains("evals +=") || code.contains("evals =") {
-                        offenders.push(format!("{}:{}: {}", path.display(), i + 1, code.trim()));
-                    }
+                if code.contains("evals +=") || code.contains("evals =") || code.contains("evaluations +=") {
+                    offenders.push(format!("{}:{}: {}", path.display(), i + 1, code.trim()));
                 }
             }
         }
-        assert!(
-            offenders.is_empty(),
-            "budget accounting must go through Ctx, but found:\n{}",
-            offenders.join("\n")
-        );
+        assert!(checked >= 6, "expected the method files in {}, found {checked}", dir.display());
+        assert!(offenders.is_empty(), "budget accounting must go through Ctx, but found:\n{}", offenders.join("\n"));
     }
 }
