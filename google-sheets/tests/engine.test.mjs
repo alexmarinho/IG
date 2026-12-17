@@ -120,6 +120,27 @@ test('Apps Script parser mirrors canonical missing-due and setup-state semantics
     { setup: 1.5, execution: 3.5, tardiness: 0, rejection: 0, total: 5 },
   );
   assert.throws(() => context.IG_evaluateOrder_(instance, [0, 0]), /Duplicate/);
+
+  // A family the setup matrix never mentions gets a zero-setup row and column,
+  // as in the engine, which accepts the file and prices it the same way.
+  const outside = `${tiny}\nACTIVITY,8,5\nMODE,8,1,2,0,40,9`;
+  const extended = context.IG_parseInstance_(outside, 'outside');
+  assert.equal(extended.stateCount, 6);
+  assert.equal(extended.jobs[1].family, 5);
+  const { instance: engine } = await WebAssembly.instantiate(wasm, {});
+  const api = engine.exports;
+  const bytes = Buffer.from(outside);
+  const pointer = api.wasm_alloc(bytes.length);
+  new Uint8Array(api.memory.buffer, pointer, bytes.length).set(bytes);
+  const instanceId = api.inst_load(pointer, bytes.length);
+  assert.ok(instanceId >= 0, 'the engine accepts a family outside the setup matrix');
+  const runId = api.run_new(instanceId, 1, 0, 0, 1);
+  api.run_step(runId, 50);
+  const length = api.run_best_len(runId);
+  const orderPointer = api.wasm_alloc(length * 4);
+  api.run_best_write(runId, orderPointer);
+  const order = Array.from(new Uint32Array(api.memory.buffer, orderPointer, length));
+  assert.equal(context.IG_evaluateOrder_(extended, order).breakdown.total, api.run_best_cost(runId));
 });
 
 test('catalog derives missing job metadata so bundled GPU cases remain runnable', async () => {

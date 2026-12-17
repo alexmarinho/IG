@@ -107,15 +107,11 @@ function IG_parseInstance_(text, fallbackName) {
       family: activities[id] == null ? 0 : activities[id],
     }, modes[id], due);
   });
-  // Rust derives the matrix extent from setup rows and the initial state. A
-  // job referring outside that extent is malformed rather than a new state.
+  // As in the Rust parser, every state anything refers to gets a row and a
+  // column, so a family the matrix never mentions indexes inside it at zero setup.
   var stateCount = Math.max(1, initialState + 1);
   setups.forEach(function(setup) { stateCount = Math.max(stateCount, setup.from + 1, setup.to + 1); });
-  jobs.forEach(function(job) {
-    if (job.family < 0 || job.family >= stateCount) {
-      throw new RangeError('Job ' + job.id + ' refers to setup state ' + job.family + ' outside the setup matrix.');
-    }
-  });
+  jobs.forEach(function(job) { stateCount = Math.max(stateCount, job.family + 1); });
   var setupTime = Array.from({ length: stateCount }, function() { return Array(stateCount).fill(0); });
   var setupCostDeci = Array.from({ length: stateCount }, function() { return Array(stateCount).fill(0); });
   setups.forEach(function(setup) {

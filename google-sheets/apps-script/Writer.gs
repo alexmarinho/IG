@@ -169,10 +169,9 @@ function IG_setTable_(sheetName, headers, rows, clearRows, variableWidth) {
 }
 
 function IG_ensureAuditFormulas_() {
-  // The audit formulas are static and now survive commits (IG_setTable_ leaves
-  // their columns untouched), so they only need writing when a fresh or reset
-  // workbook is missing them. A three-header spot-check replaces the ~950-cell
-  // rewrite that used to run on every commit.
+  // The audit formulas are static and survive commits (IG_setTable_ leaves
+  // their columns untouched), so they are written only when a fresh or reset
+  // workbook is missing them, which a three-header spot-check detects.
   var present;
   try {
     present = IG_sheet_(IG_SHEETS.runs).getRange('L1').getValue() === 'budget_match'
