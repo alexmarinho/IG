@@ -5,15 +5,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { runChecks, SCENE_ASSET_FILES, STYLE_PARTS, staticSpecifiers, stylesRoot } from "./check.mjs";
-import { SCENE_ASSET_DATA } from "../src/generated/scene-assets/index.js";
+import { runChecks, SCENE_ASSET_FILES, STYLE_PARTS, sceneAssetRoot, staticSpecifiers, stylesRoot } from "./check.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const studioRoot = path.resolve(here, "..");
 const sourceRoot = path.join(studioRoot, "src");
 const entryPath = path.join(sourceRoot, "app.js");
 const outputPath = path.join(studioRoot, "dist", "index.html");
-const sceneAssetRoot = path.join(studioRoot, "assets", "scenarios");
 
 function invariant(condition, message) {
   if (!condition) throw new Error(message);
@@ -57,18 +55,10 @@ async function embedModuleGraph(entry) {
   return { entryUrl: await embed(entry), modules: cache.size };
 }
 
-/**
- * Inline the scenario artwork. The committed generated modules carry the
- * canonical data URIs; the local .webp files are only a fallback for keys
- * missing from the generated pack (e.g. artwork being re-authored).
- */
+/** Inline the scenario artwork as WebP data URIs. */
 async function embedSceneAssets() {
   const entries = await Promise.all(Object.entries(SCENE_ASSET_FILES)
     .map(async ([assetKey, filename]) => {
-      const generated = SCENE_ASSET_DATA[assetKey];
-      if (typeof generated === "string" && generated.startsWith("data:image/")) {
-        return [assetKey, generated];
-      }
       const bytes = await readFile(path.join(sceneAssetRoot, filename));
       return [assetKey, `data:image/webp;base64,${bytes.toString("base64")}`];
     }));

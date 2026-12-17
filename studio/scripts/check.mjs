@@ -21,9 +21,9 @@ const entryPath = path.join(sourceRoot, "app.js");
 const payloadPath = path.join(sourceRoot, "generated", "engine-payload.js");
 const sourceHtmlPath = path.join(studioRoot, "index.html");
 const packagePath = path.join(studioRoot, "package.json");
-const generatedSceneAssetRoot = path.join(sourceRoot, "generated", "scene-assets");
+export const sceneAssetRoot = path.join(studioRoot, "assets", "scenarios");
 
-/** assetKey -> fallback .webp filename; the committed generated module is canonical. */
+/** assetKey -> scenario artwork in assets/scenarios/, inlined by the build. */
 export const SCENE_ASSET_FILES = Object.freeze({
   factory: "factory-cnc.webp",
   print3d: "print3d.webp",
@@ -34,8 +34,8 @@ export const MAX_SCENE_ASSET_BYTES = 256 * 1024;
 
 /**
  * Stylesheet parts concatenated — in this exact cascade order — by index.html
- * (dev) and scripts/build.mjs (dist inline). Each file must stay push-friendly
- * (well under 40 KB); the legacy monolithic src/styles.css must not return.
+ * (dev) and scripts/build.mjs (dist inline). Each part stays under 40 KB, and
+ * a single src/styles.css must not come back in their place.
  */
 export const STYLE_PARTS = Object.freeze([
   "base.css",
@@ -178,7 +178,7 @@ async function validateOfflineContract(browserFiles) {
   const css = (await readStylesheetParts()).join("\n");
   try {
     await access(path.join(sourceRoot, "styles.css"));
-    throw new Error("Legacy src/styles.css is back — keep the split parts in src/styles/");
+    throw new Error("src/styles.css exists — keep the styles in the parts under src/styles/");
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
@@ -214,7 +214,7 @@ async function validateOfflineContract(browserFiles) {
   invariant(linkOrder.every((position, index) => index === 0 || position > linkOrder[index - 1]),
     "Source HTML must load the Studio stylesheet parts in cascade order");
   invariant(!/href=["']\.\/src\/styles\.css["']/.test(html),
-    "Source HTML must not load the legacy monolithic stylesheet");
+    "Source HTML must load the stylesheet parts, not a single src/styles.css");
   invariant(/<script\s+type=["']module["']\s+src=["']\.\/src\/app\.js["']/.test(html),
     "Source HTML must load the local Studio entry module");
 }
@@ -248,15 +248,6 @@ async function validateCatalogAndPayload() {
   invariant(catalogModule.SCENARIO_CATALOG.length === 4,
     "Studio must expose exactly four fixed scenario interpretations");
 
-  // Scene artwork travels as committed generated modules (data URIs), not as
-  // runtime files: verify the modules exist and export valid WebP data URIs.
-  for (const assetKey of Object.keys(SCENE_ASSET_FILES)) {
-    await assertExists(path.join(generatedSceneAssetRoot, `${assetKey}.js`),
-      `Generated scene asset for ${assetKey}`);
-  }
-  const { SCENE_ASSET_DATA } = await import(
-    `${pathToFileURL(path.join(generatedSceneAssetRoot, "index.js")).href}?check=${Date.now()}`
-  );
   const assetKeys = [];
   let sceneAssetBytes = 0;
 
@@ -288,14 +279,10 @@ async function validateCatalogAndPayload() {
   invariant(new Set(assetKeys).size === Object.keys(SCENE_ASSET_FILES).length,
     "Each Studio scenario must use one distinct visual asset");
 
-  invariant(JSON.stringify(Object.keys(SCENE_ASSET_DATA).sort())
-    === JSON.stringify(Object.keys(SCENE_ASSET_FILES).sort()),
-  "Generated scene-asset index must export exactly the scenario asset keys");
-  for (const assetKey of Object.keys(SCENE_ASSET_FILES)) {
-    const dataUri = SCENE_ASSET_DATA[assetKey];
-    invariant(typeof dataUri === "string" && dataUri.startsWith("data:image/webp;base64,"),
-      `Generated scene asset ${assetKey} is not a WebP data URI`);
-    const bytes = Buffer.from(dataUri.slice("data:image/webp;base64,".length), "base64");
+  for (const [assetKey, filename] of Object.entries(SCENE_ASSET_FILES)) {
+    const absolute = path.join(sceneAssetRoot, filename);
+    await assertExists(absolute, `Scene artwork for ${assetKey}`);
+    const bytes = await readFile(absolute);
     invariant(bytes.length > 12, `Scenario asset ${assetKey} is empty`);
     invariant(bytes.subarray(0, 4).toString("ascii") === "RIFF"
       && bytes.subarray(8, 12).toString("ascii") === "WEBP",
@@ -325,10 +312,7 @@ async function validateCatalogAndPayload() {
  *
  * The failure this exists to stop is silent: a key deleted from `en` but left
  * in `pt-BR` (or the reverse) renders as its own dotted path in one language
- * and as prose in the other, and nothing throws. It became a live risk when
- * `race.engineRef` and `race.status.constructingEDD` were removed from both
- * locales, because all six racers became one engine and the copy that
- * separated them stopped being true.
+ * and as prose in the other, and nothing throws.
  */
 async function validateLocaleParity() {
   const { COPY } = await import(pathToFileURL(path.join(sourceRoot, "i18n.js")).href);
@@ -359,11 +343,9 @@ async function validateLocaleParity() {
 
   // The race status wire format: the engine sends an index, the page looks up
   // `RACE_STATUS_KEYS[index]` and translates it. Every index the engine can
-  // emit must therefore have copy in every locale. Index 3 is the exception
-  // and the reason this check exists: `constructingEDD` is reserved-and-dead
-  // (engine/src/race/mod.rs keeps the slot so the numbering never shifts, but
-  // the IG racer is `solver::Run`, which constructs by shuffled greedy). The
-  // list below turns that comment into an assertion.
+  // emit must therefore have copy in every locale. Index 3 is the exception:
+  // `constructingEDD` is reserved (engine/src/race/mod.rs keeps the slot so the
+  // numbering never shifts, and no method emits it), and must have no copy.
   const { RACE_STATUS_KEYS } = await import(pathToFileURL(path.join(sourceRoot, "engine", "protocol.js")).href);
   const RESERVED_STATUS_KEYS = new Set(["constructingEDD"]);
   for (const locale of locales) {
