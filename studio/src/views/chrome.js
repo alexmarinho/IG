@@ -56,7 +56,7 @@ export const chromeView = {
       ${this.state.page === "overview" ? this.renderScenarioSelector() : ""}
       ${this.state.page === "overview" ? `<header class="mobile-rail-intro"><h1>${escapeHtml(mobileTitle)}</h1></header>` : ""}
       <p class="scenario-description">${escapeHtml(scenario.description)}</p>
-      <p class="instance-facts">${escapeHtml(this.state.instanceId)} · ${metadata?.jobCount ?? "—"} ${escapeHtml(this.t("misc.jobs"))}${this.state.instance ? ` · ${this.state.instance.familyCount} ${escapeHtml(this.t("misc.families"))}` : ""}</p>
+      <p class="instance-facts">${escapeHtml(this.state.instanceId)} · ${metadata?.jobCount ?? "—"} ${escapeHtml(this.t("misc.jobs"))}${this.state.instance ? ` · ${this.state.instance.familyCount} ${escapeHtml(this.t(this.state.instance.familyCount === 1 ? "misc.family" : "misc.families"))}` : ""}</p>
       <div class="selected-instance-story"><strong>${escapeHtml(instanceLabel)}</strong><span>${escapeHtml(instanceNote)}</span></div>
       <nav class="rail-modes" aria-label="${escapeHtml(this.t("a11y.primary"))}">
         <button class="rail-mode" data-page="levels" aria-current="${this.state.page === "levels" ? "page" : "false"}">${escapeHtml(this.t("nav.levels"))}</button>
