@@ -8,7 +8,7 @@ cargo run --release -- validate <masclib_dir> <benchmark.json> [--seconds 2] [--
 cargo test --release   # evaluator vs a brute-force oracle, fixed-seed pins, Python cross-check, best-known regression, the CLI
 ```
 
-WebAssembly build (powers the [live demo](https://alexmarinho.github.io/IG/); 113 KB, plain C-ABI exports, no wasm-bindgen):
+WebAssembly build (powers the [live demo](https://alexmarinho.github.io/IG/); about 114 KB, plain C-ABI exports, no wasm-bindgen):
 
 ```bash
 rustup target add wasm32-unknown-unknown
