@@ -58,7 +58,7 @@ export const levelsView = {
       : `${this.fmt(stats.n)} ${this.t("misc.jobs")}`;
     const chips = [
       firstChip,
-      `${this.fmt(stats.families)} ${this.t("misc.families")}`,
+      `${this.fmt(stats.families)} ${this.t(stats.families === 1 ? "misc.family" : "misc.families")}`,
       this.formatSpan(stats.horizon, id),
       `${stats.possibilities} ${this.t("levels.possibilitiesChip")}`,
     ];

@@ -1,11 +1,7 @@
 /**
- * The solution-space sampler's construction kit — and nothing else.
- *
- * This file is what is left of `race/strategies.js` after the six methods moved
- * to Rust (`engine/src/race/`). Everything that constituted a method is gone:
- * the six `make*` factories, `baseRacer`, `bestNeighbor`, `applyMove` and the
- * seed hash. What survives is the greedy construction the solution-space tree
- * builds its leaves from, and the PRNG that scatters them.
+ * The solution-space sampler's construction kit: the greedy construction the
+ * race page's solution-space tree builds its leaves from, and the PRNG that
+ * scatters them. The methods themselves live in `engine/src/race/`.
  *
  * NOTHING HERE IS ON THE RACE'S PATH. No racer calls it, no evaluation it
  * performs is charged to any budget, and no decision any method makes depends

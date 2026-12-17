@@ -36,9 +36,9 @@ jobs:
           npm --prefix studio run build
       - name: Publish to docs/
         run: |
-          # make-hosted-embed keeps the +1137-byte hosted-shell block (hides the
-          # in-app chrome, sticky Prepare/Results, ?lang wiring) the homepage
-          # iframe depends on. A plain copy of dist/ would drop it.
+          # make-hosted-embed adds the hosted-shell block (hides the in-app
+          # chrome, sticky Prepare/Results, ?lang wiring) the homepage iframe
+          # depends on. A plain copy of dist/ would drop it.
           node studio/scripts/make-hosted-embed.mjs
           # The homepage race (docs/engine/race-worker.js) loads its own copy of
           # the engine and of the instances it offers; keep both current.

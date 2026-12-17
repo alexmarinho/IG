@@ -1,15 +1,20 @@
 # IG Studio
 
 Standalone browser-native analytics workspace for the fixed IG scheduling
-catalog. Its 53 bundled instances combine 44 MaScLib benchmarks, three native
-GPU-serving workloads, and six deterministic kitchen and surgery workloads.
+catalog. Four scenarios present 53 bundled instances: the 44 MaScLib benchmarks
+as a CNC factory, and nine seeded workloads, three each from a 3D-print farm, a
+coffee roastery and a craft brewery. The embedded engine payload also carries
+the GPU-serving, kitchen and surgery workloads, which the tests run.
 
-The Studio has two experiment shapes:
+The Studio has three experiment shapes:
 
 - **One run** — follow convergence, inspect the final schedule, and verify the
   exact objective decomposition.
 - **Compare seeds** — run equal deterministic iteration budgets and summarize
   dispersion, reference hits, seed ranking, and convergence bands.
+- **Race** — six methods (greedy, descent, two tabu searches, a memetic
+  algorithm and Iterated Greedy) share one evaluation budget on the same
+  problem, live, all in the compiled engine.
 
 Only bundled instances are available. There is no instance editor, generator,
 upload, or external CSV path.

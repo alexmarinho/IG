@@ -10,8 +10,8 @@
  * Each racer keeps the shape `race/view.js` and `views/race-page.js` read:
  *   { id, name, colorVar, evals, bestCost, hist, done, status,
  *     bestVec, bestSol, off, ms, view() }
- * so the convergence chart, the standings, the fireflies, the pins and the
- * final table are untouched by the port. Only the filler changed.
+ * which the convergence chart, the standings, the fireflies, the pins and the
+ * final table all draw from.
  *
  * EXECUTION MODEL — one worker, round-robin slices, one slice in flight.
  * Not six workers: a budget race is deterministic per method, so parallelism

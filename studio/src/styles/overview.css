@@ -1,6 +1,6 @@
-/* IG Studio stylesheet — part 3/8: overview.css. Workspace: page heads, metric strip, charts, gantt, overview panels, comparison, run picker.
- * Split of the former styles.css; concatenated in fixed order by scripts/build.mjs
- * (see STYLE_PARTS in scripts/check.mjs). Keep the cascade order intact. */
+/* IG Studio stylesheet — part 3/9: overview.css. Workspace: page heads, metric strip, charts, gantt, overview panels, comparison, run picker.
+ * Loaded in the order STYLE_PARTS gives (scripts/check.mjs), by index.html in
+ * development and scripts/build.mjs in the standalone build. Keep that order. */
 
 .workspace {
   min-width: 0;
@@ -640,7 +640,8 @@
   background: repeating-linear-gradient(90deg, var(--cobalt) 0 8px, transparent 8px 12px);
 }
 
-.experiment-option:hover { background: rgba(34, 84, 163, .055); }
+.experiment-option:not(:disabled):hover { background: rgba(34, 84, 163, .055); }
+.experiment-option:disabled { cursor: default; opacity: .55; }
 
 .experiment-option[aria-pressed="true"] {
   border: 2px solid var(--signal);

@@ -215,7 +215,7 @@ export const COPY = {
     },
     scenario: { decisions: "Model decisions", objective: "Objective", model: "Model scope" },
     a11y: { primary: "Primary navigation", controls: "Experiment controls", menu: "Menu", help: "What does this mean?" },
-    misc: { jobs: "jobs", families: "families", noReference: "not published", yes: "Yes", no: "No", timeUnits: "time units", minutes: "min", fixedCatalogNote: "A fixed bundled problem; no data is generated or uploaded.", sequenceSetups: "sequence-dependent setups", noSequenceSetups: "no sequence-dependent setups" },
+    misc: { jobs: "jobs", family: "family", families: "families", noReference: "not published", yes: "Yes", no: "No", timeUnits: "time units", minutes: "min", fixedCatalogNote: "A fixed bundled problem; no data is generated or uploaded.", sequenceSetups: "sequence-dependent setups", noSequenceSetups: "no sequence-dependent setups" },
   },
   "pt-BR": {
     nav: { overview: "Resultados", schedule: "Programação", instance: "Problema", method: "Método", levels: "Problemas" },
@@ -422,7 +422,7 @@ export const COPY = {
     },
     scenario: { decisions: "Decisões do modelo", objective: "Objetivo", model: "Escopo do modelo" },
     a11y: { primary: "Navegação principal", controls: "Controles do experimento", menu: "Menu", help: "O que significa isto?" },
-    misc: { jobs: "jobs", families: "famílias", noReference: "não publicada", yes: "Sim", no: "Não", timeUnits: "unidades de tempo", minutes: "min", fixedCatalogNote: "Um problema fixo incorporado; nenhum dado é gerado ou enviado.", sequenceSetups: "setups dependentes da sequência", noSequenceSetups: "sem setups dependentes da sequência" },
+    misc: { jobs: "jobs", family: "família", families: "famílias", noReference: "não publicada", yes: "Sim", no: "Não", timeUnits: "unidades de tempo", minutes: "min", fixedCatalogNote: "Um problema fixo incorporado; nenhum dado é gerado ou enviado.", sequenceSetups: "setups dependentes da sequência", noSequenceSetups: "sem setups dependentes da sequência" },
   },
 };
 
