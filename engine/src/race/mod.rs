@@ -1,24 +1,37 @@
-//! The method race: six search strategies over one instance, one objective,
-//! one PRNG family and one budget currency.
+//! The method race: six search strategies on one instance, sharing one
+//! objective, one PRNG and one budget.
 //!
-//! The page used to race five JavaScript methods against one WASM engine, which
-//! made any wall-clock number a measurement of the *language*. With every
-//! method behind this module the evaluation budget stays the headline currency
-//! and wall-clock becomes an honest secondary readout.
+//! The six are a greedy construction, a local descent, tabu search with and
+//! without diversification, a memetic algorithm and the Iterated Greedy. The
+//! page runs them side by side to show what each idea buys, and that is only a
+//! fair picture if nothing but the search loop differs between them:
 //!
-//! Dispatch is a `match` over a closed enum, not a trait object: the set of
-//! methods is known at compile time and constructed in exactly one place, so a
-//! vtable would only cost binary size (an entry plus a `drop_in_place` per
-//! impl, every `advance` address-taken, no inlining of the shared accounting
-//! into the arms, nothing DCE-able) and force the per-frame snapshot writer to
-//! dispatch six times just to read scalars. `Common` sits at a fixed offset on
-//! every `Racer`, so the snapshot path never dispatches at all.
+//! * **One objective.** Every method holds its solutions in [`State`] and
+//!   prices through it, so all six costs are on the published scale.
+//! * **One budget.** The currency is *evaluations*: one candidate priced is one
+//!   unit, however much of the sequence the pricer walked. All spending goes
+//!   through [`Ctx`], and a test enforces that nothing else touches the
+//!   counter. A method may overshoot its budget only by the one indivisible
+//!   step it was in (a construction pass, a neighbourhood scan, a generation).
+//! * **One PRNG.** Each method draws from its own SplitMix64 stream, seeded
+//!   from the race seed and the method's name (see [`crate::rng`]).
+//!
+//! A race is deterministic: the same seed and budget replay the same six runs
+//! on every machine. The caller advances one method at a time by a *slice* of
+//! evaluations; unspent or overspent credit carries to the method's next
+//! slice, so the slice size changes how often the caller gets control back and
+//! never the result.
+//!
+//! The methods are a closed set dispatched by `match`: nothing outside this
+//! module can add one, and the per-frame snapshot reads [`Common`] without
+//! dispatching at all.
 
 pub mod ama;
 pub mod ctx;
 pub mod descent;
 pub mod greedy;
 pub mod ig;
+mod scan;
 pub mod tabu;
 
 pub use ctx::Ctx;
@@ -34,48 +47,29 @@ use crate::instance::Instance;
 use crate::rng::{method_seed, Rng};
 use crate::solver::Accept;
 
-// ---------------------------------------------------------------------------
-// Status keys — indices into STATUS_KEYS on the JS side, which maps 1:1 onto
-// the keys already in `studio/src/i18n.js` under `race.status`. The numbering
-// is a wire format: append, never reorder. Index 3 (`constructingEDD`) is
-// reserved-and-dead — the IG racer is now `solver::Run`, which constructs by
-// shuffled greedy, so nothing emits it.
-// ---------------------------------------------------------------------------
-pub const ST_PREPARING: u32 = 0;
-pub const ST_CONSTRUCTING: u32 = 1;
-pub const ST_CONSTRUCTING_GREEDY: u32 = 2;
-pub const ST_CONSTRUCTING_EDD: u32 = 3; // reserved, unused
-pub const ST_DESCENDING: u32 = 4;
-pub const ST_STUCK_LOCAL: u32 = 5;
-pub const ST_DONE_CONSTRUCTIVE: u32 = 6;
-pub const ST_ITERATION: u32 = 7;
-pub const ST_GENERATION: u32 = 8;
-pub const ST_DIVERSIFIED: u32 = 9;
-pub const ST_BREEDING: u32 = 10;
-pub const ST_IG_LOOP: u32 = 11;
-pub const ST_BUDGET_EXHAUSTED: u32 = 12;
-
-/// The same keys, unprefixed, for method files that read better as
-/// `status::STUCK_LOCAL`. Aliases of the constants above and never redefined —
-/// there is one numbering and it is the one written out ten lines up.
+/// What a racer is doing, as a number the page maps to a translated label.
+///
+/// The numbering is a wire format shared with every page that reads the
+/// snapshot: append, never reorder or reuse.
 pub mod status {
-    pub const PREPARING: u32 = super::ST_PREPARING;
-    pub const CONSTRUCTING: u32 = super::ST_CONSTRUCTING;
-    pub const CONSTRUCTING_GREEDY: u32 = super::ST_CONSTRUCTING_GREEDY;
-    pub const CONSTRUCTING_EDD: u32 = super::ST_CONSTRUCTING_EDD;
-    pub const DESCENDING: u32 = super::ST_DESCENDING;
-    pub const STUCK_LOCAL: u32 = super::ST_STUCK_LOCAL;
-    pub const DONE_CONSTRUCTIVE: u32 = super::ST_DONE_CONSTRUCTIVE;
-    pub const ITERATION: u32 = super::ST_ITERATION;
-    pub const GENERATION: u32 = super::ST_GENERATION;
-    pub const DIVERSIFIED: u32 = super::ST_DIVERSIFIED;
-    pub const BREEDING: u32 = super::ST_BREEDING;
-    pub const IG_LOOP: u32 = super::ST_IG_LOOP;
-    pub const BUDGET_EXHAUSTED: u32 = super::ST_BUDGET_EXHAUSTED;
+    pub const PREPARING: u32 = 0;
+    pub const CONSTRUCTING: u32 = 1;
+    pub const CONSTRUCTING_GREEDY: u32 = 2;
+    /// Reserved: no method emits it, and the pages still carry its label.
+    pub const CONSTRUCTING_EDD: u32 = 3;
+    pub const DESCENDING: u32 = 4;
+    pub const STUCK_LOCAL: u32 = 5;
+    pub const DONE_CONSTRUCTIVE: u32 = 6;
+    pub const ITERATION: u32 = 7;
+    pub const GENERATION: u32 = 8;
+    pub const DIVERSIFIED: u32 = 9;
+    pub const BREEDING: u32 = 10;
+    pub const IG_LOOP: u32 = 11;
+    pub const BUDGET_EXHAUSTED: u32 = 12;
 }
 
-/// No cost yet / infeasible. Kept out of band so the snapshot can turn it into
-/// `f64::INFINITY` without the search ever touching a float.
+/// "No solution yet", kept out of band so that the search never handles a
+/// float; the snapshot turns it into `f64::INFINITY`.
 pub const NO_COST: i64 = i64::MAX;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -88,18 +82,16 @@ pub enum Method {
     Ig = 5,
 }
 
-pub const METHODS: [Method; 6] = [
-    Method::Greedy,
-    Method::Descent,
-    Method::Tabu,
-    Method::TabuDiv,
-    Method::Ama,
-    Method::Ig,
-];
+/// Number of methods in a race.
+pub const N_METHODS: usize = 6;
+
+/// The methods, in the order the snapshot and the pages index them.
+pub const METHODS: [Method; N_METHODS] =
+    [Method::Greedy, Method::Descent, Method::Tabu, Method::TabuDiv, Method::Ama, Method::Ig];
 
 impl Method {
-    /// The racer id the page uses. The seed derives from this string, so
-    /// changing one renames a method *and* re-rolls its race.
+    /// The method's name on the pages. Its PRNG stream is seeded from this
+    /// string, so renaming a method also changes its run.
     pub fn id(self) -> &'static str {
         match self {
             Method::Greedy => "greedy",
@@ -110,13 +102,10 @@ impl Method {
             Method::Ig => "ig",
         }
     }
-    pub fn from_u32(m: u32) -> Option<Method> {
-        METHODS.get(m as usize).copied()
-    }
 }
 
-/// IG's controls, carried from `race_new` so the IG racer is the same engine
-/// the page's controls describe.
+/// The Iterated Greedy's own controls, passed through a race so that its IG
+/// racer is configured the way the page's controls say.
 #[derive(Clone, Copy)]
 pub struct IgConfig {
     pub d: usize,
@@ -124,43 +113,45 @@ pub struct IgConfig {
     pub permute: bool,
 }
 
-// ---------------------------------------------------------------------------
-// Common: everything the race owns about a racer, at a fixed offset for all six
-// ---------------------------------------------------------------------------
+/// What the race tracks for every racer, whatever its method.
 pub struct Common {
     pub method: Method,
-    /// evaluations spent, ever
+    /// Evaluations spent so far.
     pub evals: u64,
+    /// Evaluations the racer may spend; it stops once `evals` reaches it.
     pub budget: u64,
-    /// unspent slice credit, carried across slices — this is what makes the
-    /// slice size irrelevant to the result (see the slice-invariance test)
+    /// Slice credit not yet spent (negative after an overshoot), carried to
+    /// the next slice.
     pub credit: i64,
+    /// The best solution found, and its cost (`NO_COST` until there is one).
     pub best: State,
     pub best_cost: i64,
+    /// Cost of the solution the method is currently working on.
     pub cur_cost: i64,
+    /// Every improvement of the best: `(evaluations spent, cost)`.
     pub trace: Vec<(u64, i64)>,
+    /// One of [`status`], and a number that goes with it (an iteration or
+    /// generation count).
     pub status_key: u32,
     pub status_arg: u32,
-    /// d_eff (IG) / tenure (Tabu) / population (AMA)
+    /// A method parameter the page shows: destruction size (IG), tabu tenure,
+    /// population size (AMA).
     pub phase_arg: u32,
+    /// The racer has finished, by exhausting its budget or its method.
     pub done: bool,
+    /// The best / the current solution changed since the last snapshot.
     pub best_changed: bool,
     pub cur_changed: bool,
     pub rng: Rng,
-    /// scratch rejected set for racers that need indexed access; refreshed
-    /// unconditionally after every committed move, which is what makes desync
-    /// impossible
-    pub rej: Vec<u32>,
-    /// exact cutoff pruning is available (all objective terms non-negative).
-    /// Public so a test can force it off: with pruning disabled the trace, the
-    /// eval count and the final cost must be identical (budget rule 3).
+    /// Whether cutoff pruning is on. It is on whenever it is exact, and a run
+    /// is identical with it off (only slower), which is what the tests that
+    /// clear this flag check.
     pub prune: bool,
 }
 
 impl Common {
     fn new(inst: &Instance, method: Method, race_seed: u32, budget: u64) -> Common {
-        let mut best = State::all_rejected(inst);
-        best.rebuild(inst);
+        let best = State::all_rejected(inst);
         Common {
             method,
             evals: 0,
@@ -170,33 +161,28 @@ impl Common {
             best_cost: NO_COST,
             cur_cost: NO_COST,
             trace: Vec::new(),
-            status_key: ST_PREPARING,
+            status_key: status::PREPARING,
             status_arg: 0,
             phase_arg: 0,
             done: false,
             best_changed: true,
             cur_changed: true,
             rng: Rng::new(method_seed(race_seed, method)),
-            rej: Vec::new(),
             prune: crate::ops::prune_is_exact(inst),
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Racer
-// ---------------------------------------------------------------------------
 pub(crate) enum Body {
     Greedy(GreedyState),
     Descent(DescentState),
-    /// Both "tabu" and "tabudiv": one search, one file, the `div` flag is the
-    /// whole difference (a periodic diversification kick every 45 iterations).
+    /// Both tabu variants; diversification is a flag on the same search.
     Tabu(TabuState),
     Ama(AmaState),
-    /// The engine itself, wrapped — not a port. See `ig.rs`.
     Ig(IgState),
 }
 
+/// One method running on one instance.
 pub struct Racer {
     pub common: Common,
     pub(crate) body: Body,
@@ -206,32 +192,25 @@ impl Racer {
     pub fn new(inst: &Instance, method: Method, race_seed: u32, budget: u64, ig: IgConfig) -> Racer {
         let mut common = Common::new(inst, method, race_seed, budget);
         let body = match method {
-            Method::Greedy => {
-                common.status_key = greedy::STATUS_INITIAL;
-                Body::Greedy(GreedyState::new(inst))
-            }
+            Method::Greedy => Body::Greedy(GreedyState::new(inst, &mut common)),
             Method::Descent => Body::Descent(DescentState::new(inst, &mut common)),
-            Method::Tabu | Method::TabuDiv => {
-                common.phase_arg = tabu::TENURE;
-                Body::Tabu(TabuState::new(inst, method == Method::TabuDiv, &mut common))
-            }
+            Method::Tabu | Method::TabuDiv => Body::Tabu(TabuState::new(inst, method == Method::TabuDiv, &mut common)),
             Method::Ama => Body::Ama(AmaState::new(inst, &mut common)),
             Method::Ig => Body::Ig(IgState::new(race_seed, ig, &mut common)),
         };
         Racer { common, body }
     }
 
-    /// Advance this method by at most `slice` evaluations; returns what it
-    /// actually spent.
+    /// Advance by about `slice` evaluations and return how many were spent,
+    /// which can be more (the last step is never cut short) or fewer (the
+    /// racer finished, or was still paying back an earlier overshoot).
     pub fn advance(&mut self, inst: &Instance, slice: i64) -> u64 {
         if self.common.done {
             return 0;
         }
-        // Same lifecycle as the JS driver in race/view.js: a racer that has
-        // reached the budget is finished, with the budget-exhausted status.
         if self.common.evals >= self.common.budget {
             self.common.done = true;
-            self.common.status_key = ST_BUDGET_EXHAUSTED;
+            self.common.status_key = status::BUDGET_EXHAUSTED;
             self.common.status_arg = 0;
             return 0;
         }
@@ -247,42 +226,42 @@ impl Racer {
         ctx.close()
     }
 
-    /// The solution the page draws as this racer's live schedule strip. One
-    /// match, once per snapshot — the scalar block above never dispatches.
+    /// The solution the method is working on right now, which the page draws
+    /// as the racer's live schedule. Not necessarily its best.
     pub fn incumbent(&self) -> &State {
         match &self.body {
             Body::Greedy(s) => s.incumbent(),
             Body::Descent(s) => s.incumbent(),
-            Body::Tabu(s) => s.cur(),
+            Body::Tabu(s) => s.incumbent(),
             Body::Ama(s) => s.incumbent(&self.common),
             Body::Ig(s) => s.incumbent(&self.common),
         }
     }
 }
 
-// ---------------------------------------------------------------------------
-// Snapshot block: the fixed-layout scalars JS reads once per frame
-// ---------------------------------------------------------------------------
+/// One racer's scalars, in the fixed 64-byte layout the pages read straight
+/// out of WebAssembly memory once per frame. The byte offsets in the comments
+/// are part of that contract.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct RacerSnapshot {
-    /// DATA units (deci/10), `f64::INFINITY` until the first solution
+    /// Best cost in data units (deci / 10); `f64::INFINITY` until there is one.
     pub best_cost: f64, // 0
-    /// live incumbent cost, data units (the firefly's height)
+    /// Cost of the solution being worked on, data units.
     pub cur_cost: f64, // 8
-    /// f64 so JS reads it exactly past 2^32
+    /// Evaluations spent; an `f64` so JavaScript reads it exactly past 2^32.
     pub evals: f64, // 16
     pub status_key: u32, // 24
     pub status_arg: u32, // 28
-    /// bit0 done, bit1 best-order changed, bit2 incumbent changed
+    /// bit 0: done · bit 1: best changed · bit 2: current solution changed
     pub flags: u32, // 32
-    /// total improvement points recorded (JS pulls the delta)
+    /// Points in the improvement trace so far (the page pulls the new ones).
     pub trace_len: u32, // 36
+    /// Jobs scheduled in the current solution, and in the best.
     pub order_len: u32, // 40
-    pub best_len: u32,  // 44
-    /// d_eff (IG) / tenure (Tabu) / population (AMA)
-    pub phase_arg: u32, // 48
-    pub _pad: [u32; 3], // 52..64
+    pub best_len: u32,   // 44
+    pub phase_arg: u32,  // 48
+    pub _pad: [u32; 3],  // 52..64
 }
 
 impl RacerSnapshot {
@@ -290,7 +269,7 @@ impl RacerSnapshot {
         best_cost: f64::INFINITY,
         cur_cost: f64::INFINITY,
         evals: 0.0,
-        status_key: ST_PREPARING,
+        status_key: status::PREPARING,
         status_arg: 0,
         flags: 0,
         trace_len: 0,
@@ -301,43 +280,41 @@ impl RacerSnapshot {
     };
 }
 
+const _: () = assert!(std::mem::size_of::<RacerSnapshot>() == 64);
+
 #[inline]
-fn data_units(c: i64) -> f64 {
-    if c == NO_COST {
+fn data_units(cost: i64) -> f64 {
+    if cost == NO_COST {
         f64::INFINITY
     } else {
-        c as f64 / 10.0
+        cost as f64 / 10.0
     }
 }
 
-// ---------------------------------------------------------------------------
-// Race
-// ---------------------------------------------------------------------------
+/// All six methods on one instance.
 pub struct Race {
     pub racers: Vec<Racer>,
+    /// Jobs in the instance: the stride of the two order blocks below.
     pub n: usize,
-    /// 6 * n, stride n — incumbent orders
+    /// Each racer's current sequence, `N_METHODS * n` job indices; racer `m`
+    /// owns `orders[m * n..]`, filled to its `order_len`.
     pub orders: Vec<u32>,
-    /// 6 * n, stride n — best orders
+    /// Each racer's best sequence, laid out like `orders`.
     pub best: Vec<u32>,
-    pub ig: IgConfig,
 }
 
 impl Race {
     pub fn new(inst: &Instance, seed: u32, budget: u64, ig: IgConfig) -> Race {
         let n = inst.n();
         Race {
-            racers: METHODS
-                .iter()
-                .map(|&m| Racer::new(inst, m, seed, budget, ig))
-                .collect(),
+            racers: METHODS.iter().map(|&m| Racer::new(inst, m, seed, budget, ig)).collect(),
             n,
-            orders: vec![0; 6 * n],
-            best: vec![0; 6 * n],
-            ig,
+            orders: vec![0; N_METHODS * n],
+            best: vec![0; N_METHODS * n],
         }
     }
 
+    /// Advance method `m` (an index into [`METHODS`]); see [`Racer::advance`].
     pub fn step(&mut self, inst: &Instance, m: u32, slice: i64) -> u64 {
         match self.racers.get_mut(m as usize) {
             Some(r) => r.advance(inst, slice),
@@ -345,6 +322,7 @@ impl Race {
         }
     }
 
+    /// The improvement trace of method `m`.
     pub fn trace(&self, m: u32) -> &[(u64, i64)] {
         match self.racers.get(m as usize) {
             Some(r) => &r.common.trace,
@@ -352,40 +330,85 @@ impl Race {
         }
     }
 
-    /// Refresh the scalar block, and the order blocks when asked
-    /// (flags bit0 incumbent orders, bit1 best orders).
-    pub fn snapshot(&mut self, out: &mut [RacerSnapshot; 6], flags: u32) {
+    /// Write every racer's scalars to `out`, and copy the current sequences
+    /// (`flags` bit 0) and the best sequences (bit 1) into the order blocks.
+    /// Clears the changed flags.
+    pub fn snapshot(&mut self, out: &mut [RacerSnapshot; N_METHODS], flags: u32) {
         let n = self.n;
-        for (i, r) in self.racers.iter().enumerate() {
+        for (i, r) in self.racers.iter_mut().enumerate() {
+            let incumbent = r.incumbent();
             let c = &r.common;
-            let inc = r.incumbent();
             out[i] = RacerSnapshot {
                 best_cost: data_units(c.best_cost),
                 cur_cost: data_units(c.cur_cost),
                 evals: c.evals as f64,
                 status_key: c.status_key,
                 status_arg: c.status_arg,
-                flags: (c.done as u32)
-                    | ((c.best_changed as u32) << 1)
-                    | ((c.cur_changed as u32) << 2),
+                flags: (c.done as u32) | ((c.best_changed as u32) << 1) | ((c.cur_changed as u32) << 2),
                 trace_len: c.trace.len() as u32,
-                order_len: inc.order.len() as u32,
+                order_len: incumbent.order.len() as u32,
                 best_len: c.best.order.len() as u32,
                 phase_arg: c.phase_arg,
                 _pad: [0; 3],
             };
             if flags & 1 != 0 {
-                let dst = &mut self.orders[i * n..i * n + inc.order.len()];
-                dst.copy_from_slice(&inc.order);
+                self.orders[i * n..i * n + incumbent.order.len()].copy_from_slice(&incumbent.order);
             }
             if flags & 2 != 0 {
-                let dst = &mut self.best[i * n..i * n + c.best.order.len()];
-                dst.copy_from_slice(&c.best.order);
+                self.best[i * n..i * n + c.best.order.len()].copy_from_slice(&c.best.order);
             }
-        }
-        for r in self.racers.iter_mut() {
             r.common.best_changed = false;
             r.common.cur_changed = false;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The pages read the snapshot by byte offset.
+    #[test]
+    fn the_snapshot_layout_is_the_documented_one() {
+        use std::mem::offset_of;
+        assert_eq!(std::mem::size_of::<RacerSnapshot>(), 64);
+        assert_eq!(offset_of!(RacerSnapshot, best_cost), 0);
+        assert_eq!(offset_of!(RacerSnapshot, cur_cost), 8);
+        assert_eq!(offset_of!(RacerSnapshot, evals), 16);
+        assert_eq!(offset_of!(RacerSnapshot, status_key), 24);
+        assert_eq!(offset_of!(RacerSnapshot, status_arg), 28);
+        assert_eq!(offset_of!(RacerSnapshot, flags), 32);
+        assert_eq!(offset_of!(RacerSnapshot, trace_len), 36);
+        assert_eq!(offset_of!(RacerSnapshot, order_len), 40);
+        assert_eq!(offset_of!(RacerSnapshot, best_len), 44);
+        assert_eq!(offset_of!(RacerSnapshot, phase_arg), 48);
+    }
+
+    /// The status numbers and the method order are a wire format.
+    #[test]
+    fn the_wire_numbering_is_stable() {
+        let statuses = [
+            status::PREPARING,
+            status::CONSTRUCTING,
+            status::CONSTRUCTING_GREEDY,
+            status::CONSTRUCTING_EDD,
+            status::DESCENDING,
+            status::STUCK_LOCAL,
+            status::DONE_CONSTRUCTIVE,
+            status::ITERATION,
+            status::GENERATION,
+            status::DIVERSIFIED,
+            status::BREEDING,
+            status::IG_LOOP,
+            status::BUDGET_EXHAUSTED,
+        ];
+        for (expected, &key) in statuses.iter().enumerate() {
+            assert_eq!(key as usize, expected);
+        }
+        let ids: Vec<&str> = METHODS.iter().map(|m| m.id()).collect();
+        assert_eq!(ids, ["greedy", "descent", "tabu", "tabudiv", "ama", "ig"]);
+        for (index, &m) in METHODS.iter().enumerate() {
+            assert_eq!(m as usize, index);
         }
     }
 }

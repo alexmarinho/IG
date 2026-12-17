@@ -1,8 +1,7 @@
-//! Cross-implementation golden tests: the Rust engine and the Python rewrite
-//! (`python/ig_scheduler.py`) must price the exact same sequences identically,
-//! on real instances of every flavor (no-setup NCOS, setup STC, cost-only-setup
-//! STC, synthetic GPU/LLM). The expected values below were produced by the
-//! Python implementation; any semantic drift in either engine breaks this test.
+//! The Rust engine against the Python reference (`python/ig_scheduler.py`):
+//! the same sequences must cost the same, on real instances of each kind
+//! (without setups, with setup times and costs, and synthetic GPU serving).
+//! The expected costs were computed by the Python implementation.
 
 use ig_core::solver::State;
 use ig_core::Instance;
@@ -16,7 +15,6 @@ fn load(rel: &str) -> Instance {
 /// Append the jobs in order through the incremental API; total in deci-units.
 fn price_append(inst: &Instance, order: &[u32]) -> i64 {
     let mut s = State::all_rejected(inst);
-    s.rebuild(inst);
     for &jid in order {
         let pos = s.order.len();
         assert!(s.try_insert(inst, jid, pos).is_some(), "append must be feasible");
@@ -40,8 +38,7 @@ fn matches_python_reference_costs() {
     }
 }
 
-/// The engine must reach the 2015 best-known value on a small instance fast —
-/// a regression guard for both search quality and evaluator correctness.
+/// The search reaches the best-known cost on a small instance.
 #[test]
 fn reaches_best_known_on_ncos_11() {
     let inst = load("masclib/NCOS_11.csv");
@@ -60,9 +57,9 @@ fn reaches_best_known_on_ncos_11() {
     assert_eq!(out.best_cost, 20220, "expected best-known 2022 (deci 20220)");
 }
 
-/// Multi-machine guard: the MASC dialect can carry several RESOURCE rows and
-/// several MODE rows per activity, but this engine is single-machine — such
-/// files must be REJECTED loudly, never silently collapsed.
+/// The format can describe several machines (RESOURCE rows) and several ways
+/// to run a job (MODE rows). This engine schedules one machine, so such files
+/// are refused rather than read as something else.
 #[test]
 fn rejects_multi_resource_files() {
     let txt = "RESOURCE|NAMES,RESOURCE_ID,SETUP_MATRIX_ID,INITIAL_SETUP_STATE,CAPACITY,START_MIN\n\
@@ -74,7 +71,8 @@ fn rejects_multi_resource_files() {
 
 #[test]
 fn rejects_multi_mode_files() {
-    let txt = "MODE|NAMES,ACTIVITY_ID,MODE_ID,RESOURCE_ID,MODE_COST,PROCESSING_TIME,START_MIN,END_MAX,UNPERFORMED_COST\n\
+    let txt =
+        "MODE|NAMES,ACTIVITY_ID,MODE_ID,RESOURCE_ID,MODE_COST,PROCESSING_TIME,START_MIN,END_MAX,UNPERFORMED_COST\n\
                MODE,0,0,0,0,5,0,100,10\n\
                MODE,0,1,1,0,3,0,100,10\n";
     let err = Instance::parse_str(txt).unwrap_err();
