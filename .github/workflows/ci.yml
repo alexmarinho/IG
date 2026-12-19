@@ -43,11 +43,6 @@ jobs:
       - name: Heuristic factory smoke tests
         run: python3 factory/test_factory.py
 
-      - name: Arena tests (oracle pricing, codegen harness, records re-priced in Python and Rust)
-        run: |
-          (cd engine && cargo build --release --example reprice)
-          python3 arena/test_arena.py
-
       - name: Studio tests and standalone build
         run: |
           # Regenerate the engine payload from the current CSVs + the WASM built

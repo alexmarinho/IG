@@ -1,9 +1,0 @@
-{
- "mode": "guided",
- "instance": "masclib-gpu/GPU_RUSH_60.csv",
- "model": "sonnet",
- "seed": 1,
- "steps": 25,
- "dmax": 8,
- "created": 1797540340.8385708
-}

@@ -1,1 +1,0 @@
-{"step": 1, "t": 1797536469.0937352, "why": "accept all, EDD order with weight-1 job 29 last (provable lower bound 52 tardiness)", "candidates": [[2, 12, 15, 5, 20, 11, 26, 23, 10, 21, 9, 1, 0, 27, 18, 6, 7, 4, 28, 24, 14, 3, 22, 8, 17, 16, 25, 19, 13, 29]], "costs": [30520], "best": 30520}

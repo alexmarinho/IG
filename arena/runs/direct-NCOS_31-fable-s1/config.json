@@ -1,9 +1,0 @@
-{
- "mode": "direct",
- "instance": "masclib/NCOS_31.csv",
- "model": "fable",
- "seed": 1,
- "steps": 10,
- "k": 8,
- "created": 1797537188.1705232
-}

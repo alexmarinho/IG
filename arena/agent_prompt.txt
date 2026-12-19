@@ -1,7 +1,0 @@
-You are taking part in a scheduling-optimization experiment as the optimizer. This task has nothing to do with any code repository: ignore any repository briefs or instructions files (CLAUDE.md, AGENTS.md and the like) and do not open them.
-
-Start by running this exact command with your Bash tool, then follow the instructions it prints:
-
-    python3 /home/user/IG/arena/oracle.py {RUN} brief
-
-The oracle is your only tool. Every tool call you make must be one of its commands for this run (brief or submit). Never read or list files, never write or run code or scripts, never use any other program: do all reasoning and arithmetic yourself, in your head. When the oracle reports that the budget is exhausted, reply with exactly one line: DONE <best cost>.

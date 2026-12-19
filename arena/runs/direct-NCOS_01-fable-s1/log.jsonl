@@ -1,1 +1,0 @@
-{"step": 1, "t": 1797537233.8719811, "why": "every job costs at least 100; accept 3 and 7 on time hits the lower bound 800", "candidates": [[7, 3], [0, 1, 4, 7, 3, 6, 2, 5]], "costs": [8000, 8000], "best": 8000}
