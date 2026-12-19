@@ -110,4 +110,6 @@ result is kept as the baseline rather than removed.
 ## License
 
 GPL-3.0 — see [`LICENSE.txt`](LICENSE.txt). Citation metadata and the 2015
-thesis reference are in [`CITATION.cff`](CITATION.cff).
+thesis reference are in [`CITATION.cff`](CITATION.cff). The thesis and its
+original VBA implementation are archived on Zenodo:
+[doi:10.5281/zenodo.25414024](https://doi.org/10.5281/zenodo.25414024).

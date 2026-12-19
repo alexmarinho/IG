@@ -16,3 +16,7 @@ preferred-citation:
     name: "Universidade Federal de São Carlos (UFSCar), Departamento de Engenharia de Produção"
   year: 2015
   thesis-type: "Undergraduate thesis (Monografia, Engenharia de Produção)"
+  doi: 10.5281/zenodo.25414024
+  url: "https://doi.org/10.5281/zenodo.25414024"
+  languages:
+    - pt

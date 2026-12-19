@@ -107,5 +107,7 @@ the project wiki, which has been retired — so they live here now.
   Springer. On why single-machine models earn their keep.
 
 The 2015 monograph this repository grew out of is
-[`docs/monografia-2015.pdf`](monografia-2015.pdf); see [`CITATION.cff`](../CITATION.cff)
-for how to cite the software itself.
+[`docs/monografia-2015.pdf`](monografia-2015.pdf), archived together with its
+original VBA implementation at
+[doi:10.5281/zenodo.25414024](https://doi.org/10.5281/zenodo.25414024); see
+[`CITATION.cff`](../CITATION.cff) for how to cite the software itself.
