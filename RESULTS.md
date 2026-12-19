@@ -29,7 +29,7 @@ python3 python/test_ig_scheduler.py               # Python mirror
 
 ## Measured results (45 s × 3 seeds per instance, single core)
 
-**37/44 instances matched or beat the 2015 best-known values.** On the four 500-job instances the engine matched two references and came within 0.04% on the other two. It also **independently rediscovered improvements on `NCOS_31` (9,490) and `STC_NCOS_32` (24,054)**: the same two instances where the 2015 implementation improved on the published literature values, providing strong evidence of semantic equivalence. The two large remaining gaps (`STC_NCOS_51/51a`, the long-standing stagnation cases from 2015) were later **closed exactly** by the adaptive destruction ramp described below.
+**37/44 instances matched or beat the 2015 best-known values.** On the four 500-job instances the engine matched two references and came within 0.04% on the other two. It also **independently rediscovered improvements on `NCOS_31` (9,490) and `STC_NCOS_32` (24,054)**: the same two instances where the 2015 implementation improved on the published literature values, providing strong evidence of semantic equivalence. The two large remaining gaps (`STC_NCOS_51/51a`, the long-standing stagnation cases from 2015) were later **closed exactly** by the adaptive destruction ramp described below, and `STC_NCOS_41a` followed once the 2015 acceptance rule was added to the ramp.
 
 <details>
 <summary>Full per-instance table</summary>
@@ -108,9 +108,19 @@ On the two 200-job instances where both the 2015 VBA (~21% mean error) and this 
 | `STC_NCOS_51` | 139,675 | 206,155 (+47.6%) | `--dmax 160`: **139,675** in 3/3 runs (also at `--dmax 190`) | **exact, gap closed** |
 | `STC_NCOS_51a` | 148,230 | 214,540 (+44.7%) | `--dmax 150`: **148,230**; `--dmax 120`: 148,300 (+0.05%) | **exact, gap closed** |
 
-Reading: these instances (many identical jobs) form one enormous attraction basin — escaping it requires destroying **60–80% of the schedule**, far beyond any fixed d. The same experiment also produced the honest negative result: on fine-grained instances (`NCOS_41` family, the 500-job set) aggressive ramps *hurt* within equal time budgets — over-diversification destroys good structure faster than greedy reconstruction recovers it. Adaptive destruction is medicine for coarse multi-basin landscapes, not a universal upgrade; hence off by default.
+Reading: these instances (many identical jobs) form one enormous attraction basin — escaping it requires destroying **60–80% of the schedule**, far beyond any fixed d. The same experiment also produced the honest negative result: on fine-grained instances (the 90-job pair without setups, `NCOS_41` and `NCOS_41a`, and the 500-job set) aggressive ramps *hurt* within equal time budgets — over-diversification destroys good structure faster than greedy reconstruction recovers it. Adaptive destruction is medicine for coarse multi-basin landscapes, not a universal upgrade; hence off by default.
 
-**Updated scorecard: 39/44 best-knowns matched or beaten** (including two values below the 2015 records); the five remaining gaps are ≤ 0.34% except `STC_NCOS_41a` (2.44%).
+The last large gap closes the same way, with one more choice taken from 2015. For `STC_NCOS_41a` (90 jobs) the 2015 study destroyed two jobs per iteration, applied the destruction to the best solution found rather than the current one, and averaged 2.1% above the best-known value. The uniform validation run above, with the engine's defaults, stops at +2.44%. Keeping the 2015 acceptance rule and letting the destruction size grow during stagnation, as the study proposed, reaches the best-known value:
+
+| `STC_NCOS_41a` · best known 18,579 · 15 s per run, one core | Best | Median | Worst |
+|---|---|---|---|
+| `--accept best`, fixed d = 2 (the 2015 setting), seeds 1–10 | 18,777 (+1.07%) | 19,498 (+4.95%) | 20,597 (+10.86%) |
+| `--accept best --dmax 60`, seeds 1–20 | **18,579 (exact, 2 of 20 seeds)** | 18,646 (+0.36%) | 19,350 (+4.15%) |
+| `--dmax 60` (default acceptance), seeds 1–20 | 18,583 (+0.02%) | **18,601 (+0.12%)** | 18,786 (+1.11%) |
+
+`ig solve masclib/STC_NCOS_41a.csv --accept best --dmax 60 --seed 10 --target 18579` stops at 18,579 after 3,638 iterations, under a second on one core (seed 18 does the same after 7,473), and `engine/tests/pins.rs` replays that run in CI. Destroying the best solution finds the exact value and spreads wider; the default acceptance never lands on it and is steadier. These runs differ from the uniform protocol in two flags, so the validation table above is left as it was.
+
+**Updated scorecard: 40/44 best-knowns matched or beaten** (including two values below the 2015 records); the four remaining gaps are all ≤ 0.34%.
 
 ## The LLM heuristic factory
 

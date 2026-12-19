@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Iterated Greedy — an interactive explanation</title>
-<meta name="description" content="An interactive explanation of Iterated Greedy for single-machine scheduling with job rejection, tardiness penalties and sequence-dependent setups. Run the validated engine in your browser — 39 of 44 published best-known values matched or beaten.">
+<meta name="description" content="An interactive explanation of Iterated Greedy for single-machine scheduling with job rejection, tardiness penalties and sequence-dependent setups. Run the validated engine in your browser — 40 of 44 published best-known values matched or beaten.">
 <meta name="author" content="Alex Marinho">
 <link rel="canonical" href="https://alexmarinho.github.io/IG/">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://alexmarinho.github.io/IG/assets/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Iterated Greedy — 39 of 44 best-known values matched or beaten.">
+<meta property="og:image:alt" content="Iterated Greedy — 40 of 44 best-known values matched or beaten.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
@@ -1679,11 +1679,11 @@ footer a{color:var(--terra-ink)}
   cost. The current engine was scored on all of them:</p>
 
   <div class="fact-grid">
-    <!-- 39 is the figure WITH the adaptive destruction ramp. Under the uniform
+    <!-- 40 is the figure WITH the adaptive destruction ramp. Under the uniform
          45s x 3 seeds protocol it is 37, and both RESULTS.md and the README say
-         so — the page was the only place stating 39 flat. The qualification is
+         so — the page was the only place stating the adaptive figure flat. The qualification is
          the difference between a result and a headline. -->
-    <div class="fact hot"><div class="lbl">Best-known values matched or beaten</div><div class="val">39 <small>/ 44 instances</small><small class="fact-caveat">37 under the uniform protocol; 39 with the documented adaptive runs</small></div></div>
+    <div class="fact hot"><div class="lbl">Best-known values matched or beaten</div><div class="val">40 <small>/ 44 instances</small><small class="fact-caveat">37 under the uniform protocol; 40 with the documented adaptive runs</small></div></div>
     <div class="fact"><div class="lbl">Improved below the 2015 record</div><div class="val">2 <small>new best-knowns</small></div></div>
     <div class="fact"><div class="lbl">Independent correctness checks</div><div class="val">3 <small>verification layers</small></div></div>
   </div>
@@ -4040,8 +4040,8 @@ function onWinResize(fn){
     "Results on the 44 MaScLib instances.":
       'Resultados nas 44 instâncias do benchmark MaScLib.' ,
     "Best-known values matched or beaten": "Melhores-conhecidos igualados ou superados",
-    "37 under the uniform protocol; 39 with the documented adaptive runs":
-      "37 sob o protocolo uniforme; 39 com as execuções adaptativas documentadas",
+    "37 under the uniform protocol; 40 with the documented adaptive runs":
+      "37 sob o protocolo uniforme; 40 com as execuções adaptativas documentadas",
     "Improved below the 2015 record": "Melhorados abaixo do recorde de 2015",
     "Independent correctness checks": "Verificações independentes de correção",
     "Each candidate is priced two ways that must agree to the last unit: an incremental evaluator against a from-scratch oracle, and the Rust engine against an independent Python implementation. The search must reproduce the 2015 best-known values before a result is accepted. Four of the five remaining gaps are within 0.34%; the fifth is 2.44%.":
