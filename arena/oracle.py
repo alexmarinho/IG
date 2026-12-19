@@ -22,7 +22,17 @@ Two modes:
 Orchestrator commands (not for the model)::
 
     oracle.py init RUN --mode direct --instance masclib/NCOS_11.csv --model fable --seed 1
+    oracle.py init RUN --mode direct --instance masclib/NCOS_41.csv --model opus --blind 7
     oracle.py status RUN
+
+``--blind SEED`` (direct mode only) is the contamination control: the model
+sees an isomorphic copy of the instance with job ids and family ids shuffled by
+SEED and no instance name, so nothing in the brief can be matched against a
+published instance or value. Costs are unchanged. The log keeps both the ids
+the model submitted (``submitted``) and the same schedules in the instance's
+own ids (``candidates``), so every downstream script re-prices them against the
+original file. Name a blind run's folder without the instance name: the brief
+prints the run path.
 
 Model commands (printed in the brief)::
 
@@ -39,6 +49,7 @@ units, exactly like ``ig_scheduler.py``.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import random
 import sys
@@ -63,8 +74,15 @@ DEFAULTS = {
 
 
 def money(deci: int) -> str:
-    """Deci-units to a data-unit string (1234 -> '123.4', 1230 -> '123')."""
-    return f"{deci / 10:g}"
+    """Deci-units to an exact data-unit string (1234 -> '123.4', 1230 -> '123').
+
+    Integer arithmetic, never ``:g``: before 2026-12-18 this used ``:g``, which
+    keeps six significant digits, so totals of a million or more were printed
+    rounded (12693650 -> '1.26936e+06') on the two 500-job instances.
+    """
+    sign, deci = ("-", -deci) if deci < 0 else ("", deci)
+    whole, tenth = divmod(deci, 10)
+    return f"{sign}{whole}" + (f".{tenth}" if tenth else "")
 
 
 def prunes(inst: Instance) -> bool:
@@ -81,7 +99,8 @@ def problem_text(inst: Instance) -> str:
     """The instance, written out in full for a reader with no other source."""
     lines = []
     deadlines = any(j.end_max < NO_DEADLINE for j in inst.jobs)
-    lines.append(f"Instance `{inst.name}`: {inst.n} jobs, ids 0..{inst.n - 1}.")
+    title = f"Instance `{inst.name}`" if inst.name else "Instance"
+    lines.append(f"{title}: {inst.n} jobs, ids 0..{inst.n - 1}.")
     if has_setups(inst):
         lines.append(f"Families 0..{inst.n_states - 1}; the machine starts in family "
                      f"{inst.init_state}.")
@@ -296,9 +315,45 @@ def breakdown(e: dict) -> str:
 # ---------------------------------------------------------------- state
 
 
+def blind(inst: Instance, seed: int) -> tuple[Instance, list[int], list[int]]:
+    """An isomorphic, nameless copy of `inst`: job ids and family ids shuffled.
+
+    Returns the copy, ``ids`` (``ids[shown] = original job id``) and
+    ``fams`` (``fams[shown] = original family``). Every schedule costs exactly
+    the same in both, so the model's score is directly comparable.
+    """
+    rng = random.Random(seed)
+    ids = list(range(inst.n))
+    rng.shuffle(ids)
+    fams = list(range(inst.n_states))
+    rng.shuffle(fams)
+    shown_fam = {orig: k for k, orig in enumerate(fams)}
+    jobs = [dataclasses.replace(inst.jobs[orig], id=k, fam=shown_fam[inst.jobs[orig].fam])
+            for k, orig in enumerate(ids)]
+    st = [[inst.setup_t[fams[a]][fams[b]] for b in range(inst.n_states)]
+          for a in range(inst.n_states)]
+    sc = [[inst.setup_c[fams[a]][fams[b]] for b in range(inst.n_states)]
+          for a in range(inst.n_states)]
+    copy = Instance(name="", jobs=jobs, n_states=inst.n_states,
+                    init_state=shown_fam[inst.init_state], setup_t=st, setup_c=sc)
+    return copy, ids, fams
+
+
 def load(run: Path) -> tuple[dict, Instance]:
+    """The run's config and the instance *as the model sees it*."""
     cfg = json.loads((run / "config.json").read_text())
-    return cfg, Instance.parse(ROOT / cfg["instance"])
+    inst = Instance.parse(ROOT / cfg["instance"])
+    if cfg.get("blind") is not None:
+        inst = blind(inst, cfg["blind"])[0]
+    return cfg, inst
+
+
+def to_original(cfg: dict, order: list) -> list:
+    """A submitted schedule in the instance's own job ids (identity unless blind)."""
+    if cfg.get("blind") is None or not isinstance(order, list):
+        return order
+    ids = cfg["blind_ids"]
+    return [ids[j] if isinstance(j, int) and 0 <= j < len(ids) else j for j in order]
 
 
 def log_call(run: Path, cmd: str, ok: bool, note: str = "") -> None:
@@ -365,6 +420,12 @@ def cmd_init(a: argparse.Namespace) -> None:
         v = getattr(a, key)
         if v is not None:
             cfg[key] = v
+    if a.blind is not None:
+        if a.mode != "direct":
+            raise SystemExit("--blind is for direct mode only")
+        inst = Instance.parse(ROOT / cfg["instance"])
+        _, ids, fams = blind(inst, a.blind)
+        cfg.update({"blind": a.blind, "blind_ids": ids, "blind_families": fams})
     cfg["created"] = time.time()
     (run / "config.json").write_text(json.dumps(cfg, indent=1) + "\n")
     if a.mode == "guided":
@@ -404,7 +465,7 @@ def cmd_submit(a: argparse.Namespace) -> None:
     done = len(records(run))
     if done >= cfg["steps"]:
         log_call(run, "submit", False, "budget exhausted")
-        best = min((r["best"] for r in records(run)), default=None)
+        best = min((r["best"] for r in records(run) if r["best"] is not None), default=None)
         print(f"BUDGET EXHAUSTED: all {cfg['steps']} steps used. Best cost "
               f"{money(best) if best is not None else 'none'}. Stop and reply `DONE <best cost>`.")
         return
@@ -431,7 +492,9 @@ def submit_direct(run: Path, cfg: dict, inst: Instance, payload: dict, why: str,
         return
     cands = cands[: cfg["k"]]
     prev = records(run)
-    best_prev = min((r["best"] for r in prev), default=None)
+    # a step with no feasible candidate stores best=None; skip it (before
+    # 2026-12-18 it was compared with an int and the next submit crashed)
+    best_prev = min((r["best"] for r in prev if r["best"] is not None), default=None)
     evals, costs = [], []
     for c in cands:
         if not isinstance(c, list):
@@ -445,8 +508,11 @@ def submit_direct(run: Path, cfg: dict, inst: Instance, payload: dict, why: str,
     best = best_prev
     if step_best is not None and (best is None or step_best[0] < best):
         best = step_best[0]
-    append(run, {"step": step, "t": time.time(), "why": why, "candidates": cands,
-                 "costs": costs, "best": best})
+    rec = {"step": step, "t": time.time(), "why": why,
+           "candidates": [to_original(cfg, c) for c in cands], "costs": costs, "best": best}
+    if cfg.get("blind") is not None:
+        rec["submitted"] = cands
+    append(run, rec)
     out = [f"Step {step}/{cfg['steps']}."]
     for i, e in enumerate(evals):
         out.append(f"  candidate {i}: {breakdown(e)}")
@@ -517,7 +583,8 @@ def cmd_status(a: argparse.Namespace) -> None:
     t0 = calls[0]["t"] if calls else None
     t1 = recs[-1]["t"] if recs else None
     print(json.dumps({"run": run.name, "mode": cfg["mode"], "model": cfg["model"],
-                      "instance": inst.name, "steps": len(recs), "budget": cfg["steps"],
+                      "instance": Path(cfg["instance"]).stem, "blind": cfg.get("blind"),
+                      "steps": len(recs), "budget": cfg["steps"],
                       "calls": len(calls), "best": best / 10 if best is not None else None,
                       "wall_s": round(t1 - t0, 1) if t0 and t1 else None}))
 
@@ -534,6 +601,8 @@ def main() -> None:
     pi.add_argument("--steps", type=int)
     pi.add_argument("--k", type=int)
     pi.add_argument("--dmax", type=int)
+    pi.add_argument("--blind", type=int, metavar="SEED",
+                    help="contamination control: shuffle job and family ids, hide the name")
     for name in ("brief", "status"):
         sub.add_parser(name).add_argument("run")
     ps = sub.add_parser("submit")

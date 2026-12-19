@@ -1,0 +1,17 @@
+{"step": 1, "t": 1797633187.0013068, "why": "move heavily late jobs to cheaper positions", "remove": [84, 20, 83, 73, 59, 82, 81, 13], "cost_before": 222010, "cost": 217690, "best": 217690}
+{"step": 2, "t": 1797633195.0840359, "why": "small very late jobs cheaper to reject", "remove": [14, 18, 19, 16, 6, 8, 34, 29], "cost_before": 217690, "cost": 215400, "best": 215400}
+{"step": 3, "t": 1797633210.816541, "why": "push long family-1 jobs to the end of block (SPT)", "remove": [85, 88, 86, 70, 69, 67, 75, 79], "cost_before": 215400, "cost": 212960, "best": 212960}
+{"step": 4, "t": 1797633224.95189, "why": "dissolve second family-2 block to merge into first and save setup", "remove": [63, 32, 31, 80, 54, 89, 9], "cost_before": 212960, "cost": 213070, "best": 212960}
+{"step": 5, "t": 1797633233.2384212, "why": "dissolve tail family-0 block and rest of second family-2 block", "remove": [35, 30, 38, 65, 84, 81, 31, 89], "cost_before": 213070, "cost": 206210, "best": 206210}
+{"step": 6, "t": 1797633246.6196926, "why": "dissolve last family-2 block; drop marginal late small jobs", "remove": [80, 89, 8, 18], "cost_before": 206210, "cost": 205300, "best": 205300}
+{"step": 7, "t": 1797633270.985101, "why": "test whether the 2-jobs merge into the first block", "remove": [89, 80, 25, 26], "cost_before": 205300, "cost": 205300, "best": 205300}
+{"step": 8, "t": 1797633298.3120816, "why": "reshape blocks so 2-jobs can join first block", "remove": [80, 89, 60, 7, 35, 65, 38, 57], "cost_before": 205300, "cost": 205030, "best": 205030}
+{"step": 9, "t": 1797633309.4443245, "why": "SPT reorder in family-1 block", "remove": [11, 22, 21, 23, 36, 61, 42, 66], "cost_before": 205030, "cost": 202990, "best": 202990}
+{"step": 10, "t": 1797633324.1111877, "why": "see whether initial family-0 block can merge with later one", "remove": [17, 12, 77], "cost_before": 202990, "cost": 202990, "best": 202990}
+{"step": 11, "t": 1797633338.362706, "why": "reorder family-0 block, long jobs later", "remove": [71, 78, 84, 81, 74, 50, 53, 45], "cost_before": 202990, "cost": 202640, "best": 202640}
+{"step": 12, "t": 1797633380.7081027, "why": "probe where a lone family-2 job is reinserted", "remove": [80], "cost_before": 202640, "cost": 202640, "best": 202640}
+{"step": 13, "t": 1797633433.996542, "why": "try restructuring head: start family-2 block earlier", "remove": [17, 12, 77, 15, 27, 43, 39, 76], "cost_before": 202640, "cost": 203520, "best": 202640}
+{"step": 14, "t": 1797633448.7266312, "why": "free the head so family-2 block can start earlier", "remove": [17, 77, 25, 31, 32, 63, 54, 10], "cost_before": 203520, "cost": 202560, "best": 202560}
+{"step": 15, "t": 1797633459.1674402, "why": "reorder family-0 block small jobs", "remove": [13, 40, 41, 44, 28, 33, 20, 7], "cost_before": 202560, "cost": 202050, "best": 202050}
+{"step": 16, "t": 1797633465.0152345, "why": "reorder family-2 block", "remove": [24, 72, 63, 25, 43, 27, 60, 26], "cost_before": 202050, "cost": 201980, "best": 201980}
+{"step": 17, "t": 1797633490.1733668, "why": "reshuffle family-2 tail and the late 2 block", "remove": [80, 89, 32, 31, 54, 9, 4, 10], "cost_before": 201980, "cost": 201980, "best": 201980}

@@ -376,5 +376,347 @@
   "tool_uses": 3,
   "agent_ms": 31746,
   "note": "protocol breach: one extra call to a messaging tool"
+ },
+ "blind-pa-opus-s1": {
+  "tokens": 365263,
+  "tool_uses": 11,
+  "agent_ms": 3621905,
+  "note": ""
+ },
+ "blind-vj-opus-s1": {
+  "tokens": 280860,
+  "tool_uses": 11,
+  "agent_ms": 1785652,
+  "note": ""
+ },
+ "blind-jb-opus-s1": {
+  "tokens": 296609,
+  "tool_uses": 11,
+  "agent_ms": 2039398,
+  "note": ""
+ },
+ "blind-kr-opus-s1": {
+  "tokens": 131901,
+  "tool_uses": 3,
+  "agent_ms": 511091,
+  "note": ""
+ },
+ "blind-yr-opus-s1": {
+  "tokens": 195302,
+  "tool_uses": 11,
+  "agent_ms": 629963,
+  "note": ""
+ },
+ "blind-ze-opus-s1": {
+  "tokens": 108343,
+  "tool_uses": 2,
+  "agent_ms": 174661,
+  "note": ""
+ },
+ "blind-jp-opus-s1": {
+  "tokens": 106437,
+  "tool_uses": 2,
+  "agent_ms": 170871,
+  "note": ""
+ },
+ "direct-NCOS_41-fable-s1": {
+  "tokens": 170560,
+  "tool_uses": 4,
+  "agent_ms": 1124754,
+  "note": ""
+ },
+ "blind-pa-fable-s1": {
+  "tokens": 187389,
+  "tool_uses": 7,
+  "agent_ms": 1225640,
+  "note": "protocol deviation (self-reported, gives no information): the step-5 oracle call was prefixed with cd and piped through head, which only shortened what the model read; stopped after 6 of 10 steps"
+ },
+ "direct-NCOS_41a-fable-s1": {
+  "tokens": 161883,
+  "tool_uses": 12,
+  "agent_ms": 877062,
+  "note": "one tool call more than the oracle logged, content unknown; the run's best was reached at step 2"
+ },
+ "blind-vj-fable-s1": {
+  "tokens": 233746,
+  "tool_uses": 8,
+  "agent_ms": 1690444,
+  "note": "8 tool calls for 11 oracle calls: the last four submissions (resubmitted ties) arrived within 0.1 s from one shell command; the best was reached at step 4"
+ },
+ "direct-STC_NCOS_51-fable-s1": {
+  "tokens": 85106,
+  "tool_uses": 2,
+  "agent_ms": 190956,
+  "note": ""
+ },
+ "blind-kr-fable-s1": {
+  "tokens": 95410,
+  "tool_uses": 3,
+  "agent_ms": 318271,
+  "note": "protocol deviation (self-reported, gives no information): the step-2 oracle call was piped through head"
+ },
+ "direct-STC_NCOS_41a-fable-s1": {
+  "tokens": 200124,
+  "tool_uses": 6,
+  "agent_ms": 1413741,
+  "note": ""
+ },
+ "blind-jb-fable-s1": {
+  "tokens": 217374,
+  "tool_uses": 11,
+  "agent_ms": 1379873,
+  "note": ""
+ },
+ "direct-STC_NCOS_51a-fable-s1": {
+  "tokens": 78286,
+  "tool_uses": 2,
+  "agent_ms": 122430,
+  "note": "stopped after 1 of 10 steps without the DONE line, citing a hand optimality argument"
+ },
+ "blind-yr-fable-s1": {
+  "tokens": 91727,
+  "tool_uses": 2,
+  "agent_ms": 257802,
+  "note": ""
+ },
+ "direct-NCOS_61-fable-s1": {
+  "tokens": 94454,
+  "tool_uses": 2,
+  "agent_ms": 58835,
+  "note": ""
+ },
+ "blind-ze-fable-s1": {
+  "tokens": 95420,
+  "tool_uses": 2,
+  "agent_ms": 67571,
+  "note": ""
+ },
+ "direct-NCOS_61a-fable-s1": {
+  "tokens": 92678,
+  "tool_uses": 2,
+  "agent_ms": 67497,
+  "note": ""
+ },
+ "blind-jp-fable-s1": {
+  "tokens": 93970,
+  "tool_uses": 2,
+  "agent_ms": 78845,
+  "note": ""
+ },
+ "direct-NCOS_41-fable-s2": {
+  "tokens": 176317,
+  "tool_uses": 3,
+  "agent_ms": 1212454,
+  "note": ""
+ },
+ "direct-NCOS_41a-fable-s2": {
+  "tokens": 173779,
+  "tool_uses": 4,
+  "agent_ms": 1218341,
+  "note": "protocol deviation (self-reported, gives no information): the step-3 oracle call was prefixed with cd and piped through head"
+ },
+ "blind-pa-opus-s2": {
+  "tokens": 288164,
+  "tool_uses": 9,
+  "agent_ms": 881948,
+  "note": "accounting does not match the log: the Agent tool reported 9 tool calls and 882 s, the oracle logged 12 calls over 3,237 s (a submit and a brief 0.1 s apart); every logged call is an oracle command"
+ },
+ "blind-vj-opus-s2": {
+  "tokens": 308707,
+  "tool_uses": 11,
+  "agent_ms": 2015653,
+  "note": ""
+ },
+ "blind-jb-opus-s2": {
+  "tokens": 270869,
+  "tool_uses": 11,
+  "agent_ms": 1673625,
+  "note": ""
+ },
+ "direct-STC_NCOS_41a-opus-s2": {
+  "tokens": 295995,
+  "tool_uses": 11,
+  "agent_ms": 1896693,
+  "note": ""
+ },
+ "guided100-NCOS_41-opus-s1": {
+  "tokens": 297542,
+  "tool_uses": 69,
+  "agent_ms": 3159856,
+  "note": "re-read the brief three times (iterations 31, 35, 71); the Agent tool reported 69 tool calls and 53 min for 104 oracle calls over 104 min, which fits the agent's context being compacted mid-run; every logged call is an oracle command"
+ },
+ "guided100-STC_NCOS_41a-opus-s1": {
+  "tokens": 331866,
+  "tool_uses": 18,
+  "agent_ms": 2079291,
+  "note": "stopped by itself after 17 of 100 iterations"
+ },
+ "guided100-NCOS_41-fable-s1": {
+  "tokens": 164159,
+  "tool_uses": 103,
+  "agent_ms": 1741114,
+  "note": "re-read the brief three times (iterations 44, 73, 81); 103 tool calls for 104 oracle calls"
+ },
+ "guided100-STC_NCOS_41a-fable-s1": {
+  "tokens": 156713,
+  "tool_uses": 19,
+  "agent_ms": 537339,
+  "note": "stopped by itself after 18 of 100 iterations, citing the length of the oracle's replies"
+ },
+ "guided100-NCOS_41-sonnet-s1": {
+  "tokens": 64093,
+  "tool_uses": 101,
+  "agent_ms": 548688,
+  "note": ""
+ },
+ "guided100-STC_NCOS_41a-sonnet-s1": {
+  "tokens": 145130,
+  "tool_uses": 18,
+  "agent_ms": 323352,
+  "note": "stopped by itself after 17 of 100 iterations"
+ },
+ "direct-NCOS_41-sonnet-s1": {
+  "tokens": 343520,
+  "tool_uses": 11,
+  "agent_ms": 1915891,
+  "note": ""
+ },
+ "direct-NCOS_41a-sonnet-s1": {
+  "tokens": 115727,
+  "tool_uses": 4,
+  "agent_ms": 394598,
+  "note": "stopped after 3 of 10 steps"
+ },
+ "direct-STC_NCOS_41a-sonnet-s1": {
+  "tokens": 192432,
+  "tool_uses": 11,
+  "agent_ms": 808093,
+  "note": ""
+ },
+ "direct-STC_NCOS_51-sonnet-s1": {
+  "tokens": 113082,
+  "tool_uses": 4,
+  "agent_ms": 239168,
+  "note": "stopped after 3 of 10 steps"
+ },
+ "direct-STC_NCOS_51a-sonnet-s1": {
+  "tokens": 118070,
+  "tool_uses": 4,
+  "agent_ms": 334068,
+  "note": "one tool call more than the oracle logged, content unknown; stopped after 2 of 10 steps"
+ },
+ "direct-NCOS_61-sonnet-s1": {
+  "tokens": 93859,
+  "tool_uses": 2,
+  "agent_ms": 36882,
+  "note": "excluded: run with the oracle that printed totals rounded to six significant digits; repeated as direct-NCOS_61-sonnet-s1-rerun"
+ },
+ "direct-NCOS_61a-sonnet-s1": {
+  "tokens": 94744,
+  "tool_uses": 2,
+  "agent_ms": 65194,
+  "note": "excluded: run with the oracle that printed totals rounded to six significant digits; repeated as direct-NCOS_61a-sonnet-s1-rerun"
+ },
+ "direct-NCOS_41-sonnet-s2": {
+  "tokens": 163491,
+  "tool_uses": 11,
+  "agent_ms": 619452,
+  "note": ""
+ },
+ "direct-NCOS_41a-sonnet-s2": {
+  "tokens": 105220,
+  "tool_uses": 7,
+  "agent_ms": 256218,
+  "note": "stopped after 6 of 10 steps"
+ },
+ "blind-pa-sonnet-s1": {
+  "tokens": 197979,
+  "tool_uses": 11,
+  "agent_ms": 856315,
+  "note": ""
+ },
+ "blind-vj-sonnet-s1": {
+  "tokens": 125025,
+  "tool_uses": 9,
+  "agent_ms": 354777,
+  "note": "stopped after 8 of 10 steps"
+ },
+ "blind-jb-sonnet-s1": {
+  "tokens": 96204,
+  "tool_uses": 5,
+  "agent_ms": 272124,
+  "note": "excluded: the oracle crashed on step 3 because step 1 had no feasible candidate (fixed); the two crashed submits were not logged; repeated as blind-jb-sonnet-s1-rerun"
+ },
+ "blind-kr-sonnet-s1": {
+  "tokens": 103501,
+  "tool_uses": 4,
+  "agent_ms": 166341,
+  "note": "stopped after 3 of 10 steps"
+ },
+ "blind-yr-sonnet-s1": {
+  "tokens": 93722,
+  "tool_uses": 5,
+  "agent_ms": 202518,
+  "note": "stopped after 4 of 10 steps"
+ },
+ "blind-ze-sonnet-s1": {
+  "tokens": 142138,
+  "tool_uses": 4,
+  "agent_ms": 139400,
+  "note": "excluded: run with the oracle that printed totals rounded to six significant digits; repeated as blind-ze-sonnet-s1-rerun"
+ },
+ "blind-jp-sonnet-s1": {
+  "tokens": 116771,
+  "tool_uses": 3,
+  "agent_ms": 109881,
+  "note": "excluded: run with the oracle that printed totals rounded to six significant digits; repeated as blind-jp-sonnet-s1-rerun"
+ },
+ "guided100full-STC_NCOS_41a-opus-s1": {
+  "tokens": 379162,
+  "tool_uses": 90,
+  "agent_ms": 1080191,
+  "note": "full-budget prompt (one added sentence: make all 100 submissions); re-read the brief once (iteration 19); the Agent tool reported 90 tool calls and 18 min for 102 oracle calls over 58 min, which fits the agent's context being compacted mid-run; every logged call is an oracle command"
+ },
+ "guided100full-STC_NCOS_41a-fable-s1": {
+  "tokens": 157684,
+  "tool_uses": 101,
+  "agent_ms": 1741196,
+  "note": "full-budget prompt (one added sentence: make all 100 submissions)"
+ },
+ "guided100full-STC_NCOS_41a-sonnet-s1": {
+  "tokens": 64265,
+  "tool_uses": 101,
+  "agent_ms": 579456,
+  "note": "full-budget prompt (one added sentence: make all 100 submissions)"
+ },
+ "blind-jb-sonnet-s1-rerun": {
+  "tokens": 141846,
+  "tool_uses": 12,
+  "agent_ms": 460995,
+  "note": ""
+ },
+ "blind-ze-sonnet-s1-rerun": {
+  "tokens": 98361,
+  "tool_uses": 2,
+  "agent_ms": 62077,
+  "note": "stopped after 1 of 10 steps"
+ },
+ "blind-jp-sonnet-s1-rerun": {
+  "tokens": 112783,
+  "tool_uses": 3,
+  "agent_ms": 77221,
+  "note": "stopped after 2 of 10 steps"
+ },
+ "direct-NCOS_61-sonnet-s1-rerun": {
+  "tokens": 96189,
+  "tool_uses": 2,
+  "agent_ms": 46117,
+  "note": "stopped after 1 of 10 steps"
+ },
+ "direct-NCOS_61a-sonnet-s1-rerun": {
+  "tokens": 100087,
+  "tool_uses": 2,
+  "agent_ms": 106439,
+  "note": "stopped after 1 of 10 steps"
  }
 }

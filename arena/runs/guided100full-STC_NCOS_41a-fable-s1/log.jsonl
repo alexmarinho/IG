@@ -1,0 +1,100 @@
+{"step": 1, "t": 1797639583.6663468, "why": "move late family-0 tail block into earlier family-0 block", "remove": [20, 35, 30, 38, 65, 84], "cost_before": 222010, "cost": 212710, "best": 212710}
+{"step": 2, "t": 1797639605.0675108, "why": "short late jobs sitting deep in family-1 tail; reinsert in SPT position", "remove": [11, 23, 36, 22, 21, 58, 56, 66], "cost_before": 212710, "cost": 208600, "best": 208600}
+{"step": 3, "t": 1797639609.576591, "why": "re-sort family-1 tail by processing time", "remove": [61, 62, 64, 59, 73, 75, 70, 69], "cost_before": 208600, "cost": 208100, "best": 208100}
+{"step": 4, "t": 1797639671.8846757, "why": "long jobs early in the sequence delay many late jobs; let them move later", "remove": [87, 81, 84], "cost_before": 208100, "cost": 208000, "best": 208000}
+{"step": 5, "t": 1797639686.9594574, "why": "long job before the first setup; moving it into the later family-0 block pulls family-2 block earlier", "remove": [77], "cost_before": 208000, "cost": 208000, "best": 208000}
+{"step": 6, "t": 1797639726.9465594, "why": "slack family-0 jobs sit before late ones; reinsert later in block", "remove": [28, 53, 33, 45, 57], "cost_before": 208000, "cost": 207500, "best": 207500}
+{"step": 7, "t": 1797639735.1121259, "why": "slack jobs ahead of late ones in family-0 block", "remove": [74, 20, 50], "cost_before": 207500, "cost": 207400, "best": 207400}
+{"step": 8, "t": 1797639742.8761964, "why": "SPT-reorder late second family-2 block; fix 20 lateness", "remove": [9, 54, 63, 20], "cost_before": 207400, "cost": 206560, "best": 206560}
+{"step": 9, "t": 1797639750.1690497, "why": "late family-2 jobs may fit first block; fix small latenesses", "remove": [54, 32, 31, 7, 28], "cost_before": 206560, "cost": 206120, "best": 206120}
+{"step": 10, "t": 1797639757.232041, "why": "fix small latenesses at end of family-0 block; let last family-2 jobs choose block", "remove": [30, 53, 80, 89], "cost_before": 206120, "cost": 205960, "best": 205960}
+{"step": 11, "t": 1797639836.797416, "why": "short late family-0 jobs behind long late ones; SPT among late jobs", "remove": [20, 41, 44], "cost_before": 205960, "cost": 205600, "best": 205600}
+{"step": 12, "t": 1797639842.6635294, "why": "short late jobs behind longer late ones", "remove": [20, 50, 7], "cost_before": 205600, "cost": 205530, "best": 205530}
+{"step": 13, "t": 1797639880.9544268, "why": "rebuild the late head of the family-0 block", "remove": [13, 41, 40, 50, 71, 78, 44, 84], "cost_before": 205530, "cost": 205450, "best": 205450}
+{"step": 14, "t": 1797639889.1301796, "why": "repair small latenesses created by the 2-unit shift", "remove": [24, 20, 28, 74], "cost_before": 205450, "cost": 205310, "best": 205310}
+{"step": 15, "t": 1797639907.1670873, "why": "loose family-2 jobs: let repair re-decide first vs second block", "remove": [9, 10, 32, 31, 54, 63, 27, 87], "cost_before": 205310, "cost": 205310, "best": 205310}
+{"step": 16, "t": 1797639952.9608922, "why": "early-released family-0 jobs: re-decide which run before the first setup", "remove": [17, 12, 77, 13, 81, 78, 28, 53], "cost_before": 205310, "cost": 205330, "best": 205310}
+{"step": 17, "t": 1797639962.9747524, "why": "re-sequence the long late jobs in the family-0 block", "remove": [78, 81, 84, 20, 7], "cost_before": 205330, "cost": 205330, "best": 205310}
+{"step": 18, "t": 1797640300.5455985, "why": "reorder family-2 block so early-released jobs lead and late-released ones trail, preparing to start the first setup earlier", "remove": [37, 26, 60, 72, 87, 43, 9, 10], "cost_before": 205330, "cost": 205330, "best": 205310}
+{"step": 19, "t": 1797640322.5326748, "why": "swap late-released job 9 out of the block head for early-released job 4", "remove": [9, 4], "cost_before": 205330, "cost": 205330, "best": 205310}
+{"step": 20, "t": 1797640335.7182615, "why": "front family-0 jobs force idle before the first setup; with family-2 block release-ordered they should move to the later family-0 block", "remove": [17, 77, 13], "cost_before": 205330, "cost": 205450, "best": 205310}
+{"step": 21, "t": 1797640368.03541, "why": "pull early-released family-2 jobs to the head of the block; remove idle before job 7", "remove": [72, 24, 7], "cost_before": 205450, "cost": 204540, "best": 204540}
+{"step": 22, "t": 1797640380.2152636, "why": "job 17 at the front delays the first setup by 21; block is now tight so it should move to the family-0 block", "remove": [17], "cost_before": 204540, "cost": 202440, "best": 202440}
+{"step": 23, "t": 1797640402.7653596, "why": "fill idle gaps in the family-2 block and push late-released 31/32 to the second family-2 block", "remove": [26, 43, 60, 87, 31, 32], "cost_before": 202440, "cost": 202610, "best": 202440}
+{"step": 24, "t": 1797640436.0934982, "why": "early-released family-2 jobs should fill the idle gaps before 26/87/68; late-released 32 to second block", "remove": [4, 37, 27, 15, 39, 76, 32], "cost_before": 202610, "cost": 199060, "best": 199060}
+{"step": 25, "t": 1797640446.1569264, "why": "remove remaining idle: 32 to second block, 37 into gap before 39, 20 past its release", "remove": [32, 37, 20], "cost_before": 199060, "cost": 195670, "best": 195670}
+{"step": 26, "t": 1797640463.0683548, "why": "re-sequence head of family-0 block: slack jobs behind late ones", "remove": [41, 50, 44, 81, 13, 17, 40, 71], "cost_before": 195670, "cost": 195490, "best": 195490}
+{"step": 27, "t": 1797640472.1339536, "why": "slack job 44 ahead of late jobs; 50 shorter than late jobs before it", "remove": [44, 50], "cost_before": 195490, "cost": 195280, "best": 195280}
+{"step": 28, "t": 1797640510.1699529, "why": "loose family-2 jobs may be cheaper in second block; 36 has slack ahead of late jobs", "remove": [63, 54, 87, 36], "cost_before": 195280, "cost": 195260, "best": 195260}
+{"step": 29, "t": 1797640536.9326627, "why": "test alternative positions for the very late job 81, the lone front job 12 and loose job 63", "remove": [81, 12, 63], "cost_before": 195260, "cost": 195260, "best": 195260}
+{"step": 30, "t": 1797640578.9775648, "why": "77 is late behind 81 and slack jobs; moving it ahead trades 21 for 14", "remove": [77], "cost_before": 195260, "cost": 195190, "best": 195190}
+{"step": 31, "t": 1797640599.5044196, "why": "test whether loose family-2 jobs at the end of the first block are cheaper in the second block", "remove": [25, 43], "cost_before": 195190, "cost": 195190, "best": 195190}
+{"step": 32, "t": 1797640636.0280757, "why": "re-sequence the marginally late middle of the family-0 block", "remove": [41, 50, 78, 84, 81], "cost_before": 195190, "cost": 195160, "best": 195160}
+{"step": 33, "t": 1797640662.1343155, "why": "re-sequence the urgent head of the family-0 block", "remove": [13, 17, 40, 71, 77], "cost_before": 195160, "cost": 195160, "best": 195160}
+{"step": 34, "t": 1797640707.0742402, "why": "36 can be on time earlier at a cost of 3 per passed job; re-test 54 block choice", "remove": [36, 54], "cost_before": 195160, "cost": 195130, "best": 195130}
+{"step": 35, "t": 1797640775.8797467, "why": "re-sequence second family-2 block", "remove": [80, 89, 32, 31], "cost_before": 195130, "cost": 195130, "best": 195130}
+{"step": 36, "t": 1797640797.9804723, "why": "re-sequence slack jobs behind 81 in family-0 block", "remove": [44, 20, 7, 28, 53, 74], "cost_before": 195130, "cost": 195130, "best": 195130}
+{"step": 37, "t": 1797640815.517991, "why": "put early-released jobs ahead of 39 so the block would stay compact if the setup started at time 0", "remove": [27, 15], "cost_before": 195130, "cost": 195130, "best": 195130}
+{"step": 38, "t": 1797640828.3871639, "why": "re-sequence the slack tail of the family-0 block", "remove": [30, 57, 45, 33, 35, 38, 65], "cost_before": 195130, "cost": 195130, "best": 195130}
+{"step": 39, "t": 1797640842.927836, "why": "re-check SPT order of the short jobs opening the family-1 block", "remove": [11, 6, 8, 23, 21, 22, 14, 18], "cost_before": 195130, "cost": 192640, "best": 192640}
+{"step": 40, "t": 1797640866.6487849, "why": "short very-late family-1 jobs may be cheaper rejected than kept", "remove": [18, 19], "cost_before": 192640, "cost": 192640, "best": 192640}
+{"step": 41, "t": 1797640891.9307377, "why": "re-evaluate short family-1 jobs: keep vs reject and SPT position", "remove": [22, 21, 23, 34, 29, 36, 42, 11], "cost_before": 192640, "cost": 192640, "best": 192640}
+{"step": 42, "t": 1797640908.0737126, "why": "let the engine re-evaluate keep-vs-reject for short family-0 jobs", "remove": [13, 17, 20, 7, 12], "cost_before": 192640, "cost": 192670, "best": 192640}
+{"step": 43, "t": 1797640914.2078462, "why": "44 became 3 late behind 7 and 20; reinsert earlier", "remove": [44], "cost_before": 192670, "cost": 192640, "best": 192640}
+{"step": 44, "t": 1797640929.646644, "why": "re-evaluate the 6-unit family-1 jobs (position, keep vs reject)", "remove": [47, 51, 48, 49, 55, 46, 52, 56], "cost_before": 192640, "cost": 192610, "best": 192610}
+{"step": 45, "t": 1797640943.797049, "why": "18 is marginally cheaper rejected; 36 can be made on time", "remove": [18, 36], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 46, "t": 1797640952.774575, "why": "re-evaluate 7- and 8-unit family-1 jobs", "remove": [62, 59, 61, 64, 66, 73, 69, 75], "cost_before": 192590, "cost": 192610, "best": 192590}
+{"step": 47, "t": 1797640964.3076637, "why": "return 18 to rejected, reposition 36, test 19 keep-vs-reject", "remove": [18, 36, 19], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 48, "t": 1797640984.8890042, "why": "re-evaluate the longest family-1 jobs at the tail", "remove": [70, 67, 79, 85, 88, 82, 86, 83], "cost_before": 192590, "cost": 192610, "best": 192590}
+{"step": 49, "t": 1797640993.7682264, "why": "18 slipped back in; it is cheaper rejected; 36 on time", "remove": [18, 36], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 50, "t": 1797641019.1082773, "why": "re-decide first vs second family-2 block for the loose late-released jobs", "remove": [54, 63, 9, 10], "cost_before": 192590, "cost": 194610, "best": 192590}
+{"step": 51, "t": 1797641025.5674086, "why": "10 created 4 idle units at its release; 18 back to rejected; 36 on time", "remove": [10, 18, 36], "cost_before": 194610, "cost": 192590, "best": 192590}
+{"step": 52, "t": 1797641045.818323, "why": "single-move neighbourhood sweep, one job per block", "remove": [27, 13, 44, 11], "cost_before": 192590, "cost": 192610, "best": 192590}
+{"step": 53, "t": 1797641050.9135287, "why": "sweep: one job per block, plus re-reject 18", "remove": [15, 17, 45, 19, 18, 36], "cost_before": 192610, "cost": 192640, "best": 192590}
+{"step": 54, "t": 1797641073.0705547, "why": "restore best configuration: 18 rejected, 36 on time", "remove": [18, 36], "cost_before": 192640, "cost": 192590, "best": 192590}
+{"step": 55, "t": 1797641102.2753086, "why": "re-test position of the unavoidably late long job 81 in the final configuration", "remove": [81], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 56, "t": 1797641115.3471918, "why": "sweep: single-job reinsertion probes in separate blocks", "remove": [37, 40, 28], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 57, "t": 1797641125.602676, "why": "sweep: single-job reinsertion probes", "remove": [76, 71, 7], "cost_before": 192590, "cost": 192600, "best": 192590}
+{"step": 58, "t": 1797641132.1779482, "why": "44 became 1 late behind 7; reinsert on time", "remove": [44], "cost_before": 192600, "cost": 192610, "best": 192590}
+{"step": 59, "t": 1797641141.2471435, "why": "restore best configuration (18 rejected, 36 on time)", "remove": [18, 36], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 60, "t": 1797641177.309329, "why": "sweep: single-job reinsertion probes", "remove": [4, 77, 20], "cost_before": 192590, "cost": 192610, "best": 192590}
+{"step": 61, "t": 1797641182.3987458, "why": "restore best configuration and probe 39 and 78", "remove": [18, 36, 39, 78], "cost_before": 192610, "cost": 192610, "best": 192590}
+{"step": 62, "t": 1797641190.2944527, "why": "larger perturbation: rebuild the whole urgent part of the family-0 block", "remove": [17, 13, 40, 71, 77, 78, 41, 50], "cost_before": 192610, "cost": 192720, "best": 192590}
+{"step": 63, "t": 1797641194.8279328, "why": "81 belongs behind the marginally late jobs; restore 18 rejected and 36 on time", "remove": [81, 18, 36], "cost_before": 192720, "cost": 192610, "best": 192590}
+{"step": 64, "t": 1797641200.6618888, "why": "18 cheaper rejected; 36 on time", "remove": [18, 36], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 65, "t": 1797641205.319055, "why": "probe keep-vs-reject for the next short very-late family-1 job", "remove": [19], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 66, "t": 1797641210.7955513, "why": "sweep: single-job reinsertion probes", "remove": [72, 41, 33], "cost_before": 192590, "cost": 192610, "best": 192590}
+{"step": 67, "t": 1797641216.6352847, "why": "re-reject 18, 36 on time, probe 38", "remove": [18, 36, 38], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 68, "t": 1797641239.6770382, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 69, "t": 1797641249.2156157, "why": "probe reinsertion of most-late family-0 job", "remove": [81], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 70, "t": 1797641254.3776555, "why": "probe reinsertion of late job 13", "remove": [13], "cost_before": 192590, "cost": 192610, "best": 192590}
+{"step": 71, "t": 1797641254.5329094, "why": "probe reinsertion of late job 89", "remove": [89], "cost_before": 192610, "cost": 192610, "best": 192590}
+{"step": 72, "t": 1797641258.592649, "why": "restore best state by rejecting 18", "remove": [18, 36], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 73, "t": 1797641266.9044616, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 74, "t": 1797641274.7260377, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 75, "t": 1797641274.8953967, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 76, "t": 1797641275.0432465, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 77, "t": 1797641275.195815, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 78, "t": 1797641275.3572605, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 79, "t": 1797641275.5040011, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 80, "t": 1797641284.7665093, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 81, "t": 1797641284.9160936, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 82, "t": 1797641285.0658822, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 83, "t": 1797641285.2227855, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 84, "t": 1797641285.368294, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 85, "t": 1797641285.5204365, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 86, "t": 1797641285.6708686, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 87, "t": 1797641294.9268217, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 88, "t": 1797641295.0954657, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 89, "t": 1797641295.2436855, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 90, "t": 1797641295.403172, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 91, "t": 1797641295.5812213, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 92, "t": 1797641295.7465444, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 93, "t": 1797641295.9156394, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 94, "t": 1797641305.50663, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 95, "t": 1797641305.648972, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 96, "t": 1797641305.8048296, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 97, "t": 1797641305.9714499, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 98, "t": 1797641306.120055, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 99, "t": 1797641306.2812827, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 100, "t": 1797641306.4352057, "why": "probe keep best state", "remove": [36], "cost_before": 192590, "cost": 192590, "best": 192590}

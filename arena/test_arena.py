@@ -61,6 +61,51 @@ class OracleTest(unittest.TestCase):
         calls = (rd / "calls.jsonl").read_text().splitlines()
         self.assertEqual(len(calls), 4)
 
+    def test_money_is_exact_above_a_million(self) -> None:
+        self.assertEqual(oracle.money(12693650), "1269365")
+        self.assertEqual(oracle.money(1234), "123.4")
+        self.assertEqual(oracle.money(-15), "-1.5")
+        self.assertEqual(oracle.money(0), "0")
+
+    def test_a_step_with_no_feasible_candidate_does_not_break_the_next(self) -> None:
+        rd = self.tmp / "inf"
+        run("init", str(rd), "--mode", "direct", "--instance",
+            str(ROOT / "masclib/NCOS_01.csv"), "--model", "test", "--steps", "3")
+        run(str(rd), "submit", '{"candidates": [[0, 0]]}')       # no feasible candidate
+        run(str(rd), "submit", '{"candidates": [[7, 3]]}')
+        out = run(str(rd), "submit", '{"candidates": [[3]]}')     # crashed before the fix
+        self.assertIn("Best feasible cost so far: 800", out)
+
+    def test_blind_copy_is_isomorphic_and_nameless(self) -> None:
+        inst = Instance.parse(ROOT / "masclib/STC_NCOS_15.csv")
+        copy, ids, fams = oracle.blind(inst, 11)
+        self.assertEqual(sorted(ids), list(range(inst.n)))
+        self.assertNotEqual(ids, list(range(inst.n)))
+        self.assertEqual(copy.name, "")
+        order = solve(inst, max_iters=50, seed=3).order
+        shown = [ids.index(j) for j in order]
+        self.assertEqual(oracle.evaluate(copy, shown)["total"], oracle.evaluate(inst, order)["total"])
+
+    def test_blind_run_hides_the_name_and_logs_original_ids(self) -> None:
+        rd = self.tmp / "b"
+        run("init", str(rd), "--mode", "direct", "--instance",
+            str(ROOT / "masclib/STC_NCOS_15.csv"), "--model", "test", "--blind", "5")
+        brief = run(str(rd), "brief")
+        self.assertNotIn("NCOS", brief)
+        self.assertIn("Instance: 30 jobs", brief)
+        cfg = json.loads((rd / "config.json").read_text())
+        inst = Instance.parse(ROOT / "masclib/STC_NCOS_15.csv")
+        order = solve(inst, max_iters=50, seed=3).order
+        shown = [cfg["blind_ids"].index(j) for j in order]
+        out = run(str(rd), "submit", json.dumps({"candidates": [shown]}))
+        self.assertIn(f"total {oracle.money(oracle.evaluate(inst, order)['total'])}", out)
+        rec = json.loads((rd / "log.jsonl").read_text().splitlines()[-1])
+        self.assertEqual(rec["candidates"], [order])
+        self.assertEqual(rec["submitted"], [shown])
+        with self.assertRaises(subprocess.CalledProcessError):
+            run("init", str(self.tmp / "g"), "--mode", "guided", "--instance",
+                str(ROOT / "masclib/NCOS_01.csv"), "--model", "test", "--blind", "5")
+
     def test_guided_starts_from_the_engines_construction(self) -> None:
         rg = self.tmp / "g"
         run("init", str(rg), "--mode", "guided", "--instance",

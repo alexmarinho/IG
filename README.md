@@ -62,9 +62,10 @@ metaheuristic has to say about today's AI systems:
   against the metaheuristics on the same instances — as the optimizer itself,
   as the Iterated Greedy's destroy step, and as the author of a solver. Opus 5.5
   found schedules below the published best-known on two instances this engine
-  had never closed, and model-chosen destruction beat thousands of random runs;
-  on small instances, the metaheuristic reaches in milliseconds what a model
-  takes minutes to find
+  had never closed — and Opus and Fable found one of them again with the
+  instance disguised, so it is reasoning, not memory. Model-chosen destruction
+  beat thousands of random runs; on small instances, the metaheuristic reaches
+  in milliseconds what a model takes minutes to find
   ([`RESULTS.md`](RESULTS.md#the-arena-metaheuristics-vs-language-models)).
 - **Can an LLM write a better operator?** [`factory/`](factory/) lets language
   models evolve the algorithm's destroy step, FunSearch-style. Under a success

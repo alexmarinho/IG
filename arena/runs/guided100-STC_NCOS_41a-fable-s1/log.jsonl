@@ -1,0 +1,18 @@
+{"step": 1, "t": 1797633194.1456003, "why": "dissolve very late trailing family-0 block", "remove": [20, 35, 30, 38, 65, 84, 83, 73], "cost_before": 222010, "cost": 212730, "best": 212730}
+{"step": 2, "t": 1797633211.373974, "why": "dissolve second family-2 block to save a setup before family 1", "remove": [63, 32, 31, 80, 54, 89, 9], "cost_before": 212730, "cost": 211660, "best": 211660}
+{"step": 3, "t": 1797633275.5059092, "why": "short late family-1 jobs out of SPT order, plus very late early-release family-0 jobs", "remove": [6, 8, 11, 23, 36, 81, 13, 56], "cost_before": 211660, "cost": 206050, "best": 206050}
+{"step": 4, "t": 1797633324.5662127, "why": "clear the opening family-0 block so the family-2 setup can start earlier, and free release-bound family-2 jobs", "remove": [17, 77, 13, 43, 68, 10, 87, 63], "cost_before": 206050, "cost": 206180, "best": 206050}
+{"step": 5, "t": 1797633335.2448318, "why": "bring early-release family-2 jobs to the head of their block", "remove": [15, 27, 76, 37, 24, 4, 72], "cost_before": 206180, "cost": 206100, "best": 206050}
+{"step": 6, "t": 1797633438.4946148, "why": "free the opening so family-2 setup starts earlier; 31 is the late-release blocker in the family-2 block", "remove": [17, 77, 12, 31], "cost_before": 206100, "cost": 204490, "best": 204490}
+{"step": 7, "t": 1797633445.2018766, "why": "early-release family-2 jobs should fill the idle gap at 78-93; late-release 31/32 block the tail", "remove": [27, 37, 76, 39, 26, 31, 32], "cost_before": 204490, "cost": 199230, "best": 199230}
+{"step": 8, "t": 1797633453.8831515, "why": "close idle gaps at 71-76, 81-82, 132-133 in family-2 block", "remove": [39, 26, 4, 15, 76, 10, 87], "cost_before": 199230, "cost": 199750, "best": 199230}
+{"step": 9, "t": 1797633460.2541804, "why": "early-release jobs to fill the idle gap 74-82", "remove": [37, 27, 15], "cost_before": 199750, "cost": 199230, "best": 199230}
+{"step": 10, "t": 1797633468.4903913, "why": "10 forces idle 113-119; 60 can fill the gap before 63 release", "remove": [10, 60], "cost_before": 199230, "cost": 196110, "best": 196110}
+{"step": 11, "t": 1797633494.943464, "why": "shorter family-1 jobs sitting behind longer ones; restore SPT in the all-late block", "remove": [66, 58, 62, 64, 59, 61], "cost_before": 196110, "cost": 195260, "best": 195260}
+{"step": 12, "t": 1797633505.6536427, "why": "73 out of SPT order; tiny very-late family-1 jobs may be cheaper rejected; late family-0 jobs may sit better", "remove": [73, 8, 16, 18, 81, 13, 41, 44], "cost_before": 195260, "cost": 193730, "best": 193730}
+{"step": 13, "t": 1797633526.8883138, "why": "p=2 family-1 jobs behind p=5/6 jobs; 36 has slack and could yield", "remove": [22, 21, 36, 19], "cost_before": 193730, "cost": 193390, "best": 193390}
+{"step": 14, "t": 1797633547.422427, "why": "24 can fill the 1-unit idle before 87 release", "remove": [24], "cost_before": 193390, "cost": 192880, "best": 192880}
+{"step": 15, "t": 1797633567.7627661, "why": "slack-rich family-0 jobs sit ahead of late ones; let late ones move forward", "remove": [28, 53, 33, 7, 20], "cost_before": 192880, "cost": 192710, "best": 192710}
+{"step": 16, "t": 1797633572.971091, "why": "18 is borderline vs rejection; 12 delays the first setup by 4", "remove": [18, 12], "cost_before": 192710, "cost": 192680, "best": 192680}
+{"step": 17, "t": 1797633645.4252222, "why": "independent single-job probes: 50 before 78, 87 to later family-2 block, 36 and 19 placement", "remove": [50, 36, 87, 19], "cost_before": 192680, "cost": 192670, "best": 192670}
+{"step": 18, "t": 1797633672.9806602, "why": "rebalance jobs between the two family-2 blocks", "remove": [32, 31, 80, 89, 87, 63, 54, 25], "cost_before": 192670, "cost": 192680, "best": 192670}

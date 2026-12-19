@@ -201,9 +201,9 @@ The [LLM manifests](masclib-llm/) keep the best-knowns of the 44 original MaScLi
 
 ## The arena: metaheuristics vs. language models
 
-The factory asked whether a language model can *write* a better operator. [`arena/`](arena/) asks the blunter question: put the model in the optimizer's seat and race it against the metaheuristics on the same instances. Four Claude models — Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 — took part in December 2026, in three modes and 63 runs, about 8.6 million model tokens in all. A model's only tool is an oracle that prices schedules exactly and logs every call; the call log is audited against the agent's own tool count, and every prompt, call and schedule is kept in [`arena/runs/`](arena/runs/). Rules, caveats and how to reproduce: [`arena/README.md`](arena/README.md).
+The factory asked whether a language model can *write* a better operator. [`arena/`](arena/) asks the blunter question: put the model in the optimizer's seat and race it against the metaheuristics on the same instances. Four Claude models — Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 — took part on 17 and 18 December 2026, in three modes and 120 runs, about 18 million model tokens in all. The second day added Fable and Sonnet on the large instances, a contamination control and longer guided runs. A model's only tool is an oracle that prices schedules exactly and logs every call; the call log is audited against the agent's own tool count, and every prompt, call and schedule is kept in [`arena/runs/`](arena/runs/). Rules, caveats and how to reproduce: [`arena/README.md`](arena/README.md).
 
-**Reference values** are the published 2015 best-knowns (`benchmark.json`), or this repository's record where lower (`NCOS_31` 9,420; `GPU_RUSH_60` 1,077, which has no published value). **Metaheuristics** are the six methods of the engine's race module — greedy, descent, tabu, tabu with diversification, the memetic AMA, and the Iterated Greedy (d = 2, accept-current, permutation pass) — each run 10 s on one core with seeds 1–3 (`engine/examples/race_trace.rs`); a metaheuristic cell is the median of the three seeds, "best of 6" the best method's median. **Models**: all four ran the seven instances up to 75 jobs; the seven larger ones were run with Opus only. One run per model and instance (two for Opus on `NCOS_41` and `NCOS_41a`); a model cell is its best run. ★ below the reference, ✓ equal to it.
+**Reference values** are the published 2015 best-knowns (`benchmark.json`), or this repository's record where lower (`NCOS_31` 9,420; `GPU_RUSH_60` 1,077, which has no published value). **Metaheuristics** are the six methods of the engine's race module — greedy, descent, tabu, tabu with diversification, the memetic AMA, and the Iterated Greedy (d = 2, accept-current, permutation pass) — each run 10 s on one core with seeds 1–3 (`engine/examples/race_trace.rs`); a metaheuristic cell is the median of the three seeds, "best of 6" the best method's median. **Models**: all four ran the seven instances up to 75 jobs; Opus, Fable and Sonnet also ran the seven larger ones (Haiku did not). One run per model and instance, two on `NCOS_41` and `NCOS_41a` (and for Opus on `STC_NCOS_41a`); a model cell is its best run. ★ below the reference, ✓ equal to it. Two oracle bugs surfaced on the second day and were fixed: totals of a million or more were printed rounded to six digits (only the two 500-job instances; every Opus and Fable run there stopped at the best-known value after its first submission), and a step with no feasible candidate made the next submission crash. The five Sonnet runs they touched were repeated on the fixed oracle; the originals are kept and marked in [`agents.json`](arena/results/agents.json).
 
 ### Direct: the model is the optimizer
 
@@ -218,15 +218,15 @@ The model proposes complete schedules — up to 8 per step, 10 steps — and get
 | `GPU_RUSH_60` | 60 | 1,077 | 1,096.5 (+1.81%) | 1,077 ✓ | 1,077 ✓ | 1,078.5 (+0.14%) | 1,247.5 (+15.83%) | 1,239.5 (+15.09%) |
 | `NCOS_31` | 75 | 9,420 | 9,420 ✓ | 9,420 ✓ | 9,420 ✓ | 9,420 ✓ | 9,420 ✓ | 11,970 (+27.07%) |
 | `STC_NCOS_31` | 75 | 6,615 | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ | 6,615 ✓ |
-| `NCOS_41` | 90 | 13,484 | 13,618 (+0.99%) | 13,618 (+0.99%) | 13,483 (-0.01%) ★ | – | – | – |
-| `NCOS_41a` | 90 | 10,539 | 10,566 (+0.26%) | 10,548 (+0.09%) | 10,536 (-0.03%) ★ | – | – | – |
-| `STC_NCOS_41a` | 90 | 18,579 | 19,259 (+3.66%) | 18,648 (+0.37%) | 18,582 (+0.02%) | – | – | – |
-| `STC_NCOS_51` | 200 | 139,675 | 202,585 (+45.04%) | 197,375 (+41.31%) | 139,675 ✓ | – | – | – |
-| `STC_NCOS_51a` | 200 | 148,230 | 210,970 (+42.33%) | 179,760 (+21.27%) | 148,230 ✓ | – | – | – |
-| `NCOS_61` | 500 | 1,269,365 | 1,269,365 ✓ | 1,269,365 ✓ | 1,269,365 ✓ | – | – | – |
-| `NCOS_61a` | 500 | 1,485,232 | 1,485,623 (+0.03%) | 1,485,232 ✓ | 1,485,232 ✓ | – | – | – |
+| `NCOS_41` | 90 | 13,484 | 13,618 (+0.99%) | 13,618 (+0.99%) | 13,483 (-0.01%) ★ | 13,517 (+0.24%) | 13,493 (+0.07%) | – |
+| `NCOS_41a` | 90 | 10,539 | 10,566 (+0.26%) | 10,548 (+0.09%) | 10,536 (-0.03%) ★ | 10,536 (-0.03%) ★ | 10,550 (+0.10%) | – |
+| `STC_NCOS_41a` | 90 | 18,579 | 19,259 (+3.66%) | 18,648 (+0.37%) | 18,582 (+0.02%) | 18,580 (+0.01%) | 19,226 (+3.48%) | – |
+| `STC_NCOS_51` | 200 | 139,675 | 202,585 (+45.04%) | 197,375 (+41.31%) | 139,675 ✓ | 139,675 ✓ | 139,675 ✓ | – |
+| `STC_NCOS_51a` | 200 | 148,230 | 210,970 (+42.33%) | 179,760 (+21.27%) | 148,230 ✓ | 151,230 (+2.02%) | 151,230 (+2.02%) | – |
+| `NCOS_61` | 500 | 1,269,365 | 1,269,365 ✓ | 1,269,365 ✓ | 1,269,365 ✓ | 1,269,365 ✓ | 1,386,668 (+9.24%) | – |
+| `NCOS_61a` | 500 | 1,485,232 | 1,485,623 (+0.03%) | 1,485,232 ✓ | 1,485,232 ✓ | 1,485,232 ✓ | 1,485,232 ✓ | – |
 
-**Up to 75 jobs, reasoning alone is mostly enough.** Opus matched the reference on 6 of the 7 small instances, Fable and Sonnet on 5, Haiku on 4 — often in the very first proposal, with a written argument for why the schedule could not be improved. **Above that size the picture turns.** On `STC_NCOS_51` and `STC_NCOS_51a` (200 jobs drawn from a few families of near-identical jobs) Opus wrote down the best-known schedule in its first step, while all six metaheuristics stall 21–50% above it at 10 s; only the adaptive ramp above closes that gap, in 90 s. On the 500-job `NCOS_61` and `NCOS_61a` its very first schedule was the reference.
+**Up to 75 jobs, reasoning alone is mostly enough.** Opus matched the reference on 6 of the 7 small instances, Fable and Sonnet on 5, Haiku on 4 — often in the very first proposal, with a written argument for why the schedule could not be improved. **Above that size the picture turns.** On `STC_NCOS_51` and `STC_NCOS_51a` (200 jobs drawn from a few families of near-identical jobs) all six metaheuristics stall 21–50% above the best-known value at 10 s — only the adaptive ramp above closes that gap, in 90 s — while the models write it down: all three matched `STC_NCOS_51`, Opus and Fable in their first step; on `STC_NCOS_51a` Opus matched it, and Fable and Sonnet stopped at 151,230 (+2.0%) after one or two steps. On the 500-job `NCOS_61` and `NCOS_61a` the first schedule of Opus and Fable was the reference, derived by an exchange argument; Sonnet matched `NCOS_61a` and missed `NCOS_61` by 9%, ordering the jobs by weight over processing time and ignoring their due dates. On the 90-job instances Fable came within one unit of the published value on `STC_NCOS_41a` (18,580) and Sonnet ended `NCOS_41` at 13,493, below all three 600-second Iterated Greedy runs.
 
 ### Two new best-known values
 
@@ -234,14 +234,32 @@ Of the five instances the engine's own scorecard still lists as open, Opus beat 
 
 | Instance | 2015 best known | Found by | Found | Gap | Iterated Greedy, 600 s, seeds 1–3 |
 |---|---|---|---|---|---|
-| `NCOS_41` | 13,484 | Opus 5.5, direct, step 3 of 10 | **13,483** | −0.01% | 13,530 · 13,524 · 13,518 (best +0.25%) |
-| `NCOS_41a` | 10,539 | Opus 5.5, direct, first step | **10,536** | −0.03% | 10,559 · 10,555 · 10,549 (best +0.09%) |
+| `NCOS_41` | 13,484 | Opus 5.5, direct, step 3 of 10 (1 of 10 runs) | **13,483** | −0.01% | 13,530 · 13,524 · 13,518 (best +0.25%) |
+| `NCOS_41a` | 10,539 | Opus 5.5, direct, first step; then Opus and Fable again, named and blind (5 of 10 runs) | **10,536** | −0.03% | 10,559 · 10,555 · 10,549 (best +0.09%) |
 
 The margins are one and three units, but they are below anything published, so they cannot have been recalled, and they sit on instances where this engine has not reached the published value in any documented run: `ig solve <instance> --seconds 600 --seed <s>` ends 0.09–0.25% above it after about three billion evaluations per run. Both schedules are in [`arena/results/records.json`](arena/results/records.json); the Python reference and the Rust engine (`engine/examples/reprice.rs`) price them to the deci-unit, and CI re-prices them on every push. Iterated Greedy warm-started from each (`arena/polish.py`, 60 s × 3 seeds) found nothing cheaper. (The chart's grey lines are three further 600-second runs, of the race module's Iterated Greedy; they end at 13,519–13,529.)
 
-**The fifth, `STC_NCOS_41a`, fell to the pair.** Opus's best schedule there is 18,582, 0.02% above the published 18,579. Handed to the Iterated Greedy as a starting point (`arena/polish.py`: the Python reference, d = 2, 60 s), it reached 18,579 exactly in two of three seeds, after 0.1 s and 1.4 s — on the instance where the engine alone ends 2.44% above the published value after 45 s × 3 seeds. With that, every instance in the scorecard has now been matched or beaten by the engine, the model, or the two together.
+The two records behave differently on a second look. **`NCOS_41a`'s 10,536 is the models' answer, not a lucky run:** six of the ten direct runs on it ended below the published 10,539 — five at 10,536, one at 10,537 — including three of the four runs with the instance disguised (next section). **`NCOS_41`'s 13,483 was found once:** the other nine runs ended at 13,493–13,940, seven of them within 25 units of where the 600-second Iterated Greedy ends (13,518–13,530).
+
+**The fifth, `STC_NCOS_41a`, fell to the pair.** Opus's best schedule there is 18,582, 0.02% above the published 18,579. Handed to the Iterated Greedy as a starting point (`arena/polish.py`: the Python reference, d = 2, 60 s), it reached 18,579 exactly in two of three seeds, after 0.1 s and 1.4 s — on the instance where the engine alone ends 2.44% above the published value after 45 s × 3 seeds. It does so again from the second day's schedules: from Fable's 18,580 and from a second Opus run's 18,582 the same polish reached 18,579 in one seed of three each ([`polish.jsonl`](arena/results/polish.jsonl)). With that, every instance in the scorecard has now been matched or beaten by the engine, the model, or the two together.
 
 ![NCOS_41: best cost against time, Opus 5.5 versus the Iterated Greedy](docs/assets/arena-ncos41-clock.svg)
+
+### Did the models remember? A contamination control
+
+MaScLib has been public since 2015 and the CSVs sit in this public repository, so a model could in principle recognise an instance by its name and recall a published value or schedule. A value *below* anything published cannot be recalled, but matching the best-known value exactly — as the models did on the 200- and 500-job instances, often in one step — could be. So the seven instances above 75 jobs were run again **blind**: `oracle.py init --blind SEED` hands the model an isomorphic copy with job ids and family ids shuffled, the rows therefore in a random order, and no instance name (the run's folder name hides it too). Every schedule costs exactly what it costs on the original, so the scores compare one-to-one; the oracle maps the submitted ids back and logs both. Opus and Fable saw the same disguise; Opus's second runs on `NCOS_41`, `NCOS_41a` and `STC_NCOS_41a` a different one. Each cell lists every run.
+
+| instance | n | best known | Opus, named | Opus, blind | Fable, named | Fable, blind | Sonnet, named | Sonnet, blind |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `NCOS_41` | 90 | 13,484 | 13,483 ★ · 13,515 | 13,530 · 13,508 | 13,517 · 13,520 | 13,519 | 13,493 · 13,765 | 13,940 |
+| `NCOS_41a` | 90 | 10,539 | 10,537 ★ · 10,536 ★ | 10,536 ★ · 10,536 ★ | 10,536 ★ · 10,541 | 10,536 ★ | 10,550 · 10,555 | 10,564 |
+| `STC_NCOS_41a` | 90 | 18,579 | 18,582 · 18,582 | 18,952 · 18,583 | 18,580 | 18,580 | 19,226 | 19,358 |
+| `STC_NCOS_51` | 200 | 139,675 | 139,675 ✓ | 139,675 ✓ | 139,675 ✓ | 139,675 ✓ | 139,675 ✓ | 139,725 |
+| `STC_NCOS_51a` | 200 | 148,230 | 148,230 ✓ | 148,230 ✓ | 151,230 | 148,230 ✓ | 151,230 | 148,230 ✓ |
+| `NCOS_61` | 500 | 1,269,365 | 1,269,365 ✓ | 1,269,365 ✓ | 1,269,365 ✓ | 1,269,365 ✓ | 1,386,668 | 1,386,668 |
+| `NCOS_61a` | 500 | 1,485,232 | 1,485,232 ✓ | 1,485,232 ✓ | 1,485,232 ✓ | 1,485,232 ✓ | 1,485,232 ✓ | 1,485,232 ✓ |
+
+**Nothing points to recall.** Across the seven instances and three models, the blind best equals the named best in 12 of 21 cells and beats it in 2 (`STC_NCOS_51a` for Fable and Sonnet, which found 148,230 only blind). Of the seven cells where blind is worse, four are Sonnet's — whose runs scatter widely either way — and Opus's and Fable's three are one to twenty-five units. The exact matches survive the disguise: blind, Opus and Fable matched all four of the 200- and 500-job best-known values, every time in their first step, with the same written derivations (family blocks; an exchange argument for where the block of short jobs goes and how many long jobs to reject). And the `NCOS_41a` record came back blind in three of four runs. The control has a limit: the numbers themselves are unchanged, so a model that had memorised the file's values row by row could still, in principle, recognise it.
 
 ### The clock
 
@@ -257,12 +275,12 @@ The other side of the ledger. The table below sets the best value any model reac
 | `NCOS_31` | 9,420 | 2.4 min | 1.4 s |
 | `STC_NCOS_31` | 6,615 | 1.9 min | 20 ms |
 | `NCOS_41` | 13,483 | 53.9 min | not in 600 s (0/3 runs) |
-| `NCOS_41a` | 10,536 | 37.3 min | not in 10 s (0/3 runs) |
-| `STC_NCOS_41a` | 18,582 | 25.1 min | not in 10 s (0/3 runs) |
-| `STC_NCOS_51` | 139,675 | 7.4 min | not in 10 s (0/3 runs) |
+| `NCOS_41a` | 10,536 | 14.5 min | not in 10 s (0/3 runs) |
+| `STC_NCOS_41a` | 18,580 | 19.2 min | not in 10 s (0/3 runs) |
+| `STC_NCOS_51` | 139,675 | 2.3 min | not in 10 s (0/3 runs) |
 | `STC_NCOS_51a` | 148,230 | 8.5 min | not in 10 s (0/3 runs) |
-| `NCOS_61` | 1,269,365 | 2.3 min | 3.1 s |
-| `NCOS_61a` | 1,485,232 | 1.7 min | not in 10 s (0/3 runs) |
+| `NCOS_61` | 1,269,365 | 0.8 min | 3.1 s |
+| `NCOS_61a` | 1,485,232 | 1.0 min | not in 10 s (0/3 runs) |
 
 On the small instances the Iterated Greedy reaches the model's value in microseconds to a second and a half, against minutes for the model — except `GPU_RUSH_60`, where its 10-second race configuration never reaches 1,077 (tabu with diversification and the AMA do). From 90 jobs up it is the other way round: on six of those seven instances the Iterated Greedy does not reach the model's value within its budget (the exception is `NCOS_61`, 3.1 s). The model's minutes buy something exactly where the local search stalls.
 
@@ -283,6 +301,20 @@ Here the model replaces one thing — random destruction. Each of 25 iterations 
 
 **Opus and Fable finish below every random run — all 2,000 of them, across the five values of d — on every instance but `STC_NCOS_15`,** where random destruction itself reaches the reference 13% of the time and the models tie with it. On `GPU_RUSH_60` and `NCOS_41`, Opus's 25 destructions also end below the Iterated Greedy's full 10-second result (1,078.5 vs. 1,096.5; 13,561 vs. 13,618), though each run took the model over half an hour. **Sonnet and Haiku land inside the random distribution.** Unlike the factory, where model capability bought nothing, choosing *which* jobs to destroy, one decision at a time with the schedule in view, rewards the stronger reasoner.
 
+#### With 100 iterations
+
+The same loop with a 100-iteration budget, on the two 90-job instances where Opus had run 25: Opus, Fable and Sonnet, the same start, against 400 random-destruction runs of 100 iterations for each d. In parentheses: the share of the best d's runs at or below the model's value.
+
+| instance | budget used | random destruction, 100 iterations: median [10–90%], best of 400 | Opus 5.5 | Fable 5.2 | Sonnet 5.5 |
+|---|---|---:|---:|---:|---:|
+| `NCOS_41` | model's choice | 15,059 [14,554–15,781], 14,047, d=4 | 13,603 (0%) | 13,496 (0%) | 14,791 (26%) |
+| `STC_NCOS_41a` | model's choice | 20,168 [19,266–20,206], 19,261, d=6 | 19,259 (0%, 17 it.) | 19,267 (12%, 18 it.) | 20,198 (86%, 17 it.) |
+| `STC_NCOS_41a` | all 100 required | 20,168 [19,266–20,206], 19,261, d=6 | 19,259 (0%) | 19,259 (0%) | 20,164 (44%) |
+
+![NCOS_41: guided Iterated Greedy over 100 iterations, model-chosen versus random destruction](docs/assets/arena-guided100-ncos41.svg)
+
+**On `NCOS_41`, Opus and Fable again end below all 2,000 random runs** (best 13,816), and Fable's 100 destructions reach 13,496 — below all three 600-second Iterated Greedy runs (13,518–13,530), with about three billion evaluations each. More budget did not help Opus: its 25-iteration run had ended at 13,561. Sonnet stays inside the random distribution. **On `STC_NCOS_41a` all three models stopped by themselves after 17 or 18 iterations**, against the brief's "use the whole budget unless you are certain"; Fable said the oracle's replies were getting long. Rerun with one added sentence requiring all 100 submissions, Opus and Fable ended at 19,259 — the value at which Opus had stopped after 17 iterations, exactly the best of the 2,000 random runs, and the Iterated Greedy's own 10-second median. That value looks like a floor of the greedy repair itself: the published 18,579 lies below it, and only a schedule from outside the loop — the direct mode's, then polished — reaches it.
+
 ### Codegen: the model writes a solver
 
 Each model wrote two single-file Python solvers (standard library only) without running them — no test, no feedback. Each solver then ran 10 s on one core with seeds 1–3 (cell: median), against the Python Iterated Greedy under the same budget.
@@ -300,4 +332,4 @@ Each model wrote two single-file Python solvers (standard library only) without 
 
 All eight solvers ran first time and every schedule they returned was valid. Six are simulated annealing; both Opus solvers reinvented destroy-and-repair — the Iterated Greedy's own idea — with annealing acceptance. On `GPU_RUSH_60` six of eight reach the record 1,077, where the Python Iterated Greedy's median is 1,172.5. On `STC_NCOS_31` seven of eight stop at 6,865 (+3.8%), where the Iterated Greedy reaches the reference. Opus's first solver matched or beat the Python Iterated Greedy on all seven instances; the other seven trade wins and losses with it.
 
-**Verdict.** As a raw optimizer a frontier model is slow but surprisingly strong: it reads structure — family blocks, deadline crunches, identical jobs — that a local search has to stumble into, and on two instances that structure was worth a new best-known value. The best results came from the pair: the model's schedule as the starting point, the metaheuristic for the last few units. As a guide inside a metaheuristic it beats random destruction outright when the model is strong enough. As a solver author it writes working, competitive code blind — and at its best rediscovers the Iterated Greedy. The cheapest reliable optimizer remains the metaheuristic; the most interesting use of the model is where the metaheuristic stalls.
+**Verdict.** As a raw optimizer a frontier model is slow but surprisingly strong: it reads structure — family blocks, deadline crunches, identical jobs — that a local search has to stumble into, and on two instances that structure was worth a new best-known value. Disguising the instances changed nothing that matters, so this is reasoning, not memory. The best results came from the pair: the model's schedule as the starting point, the metaheuristic for the last few units. As a guide inside a metaheuristic it beats random destruction outright when the model is strong enough. As a solver author it writes working, competitive code blind — and at its best rediscovers the Iterated Greedy. The cheapest reliable optimizer remains the metaheuristic; the most interesting use of the model is where the metaheuristic stalls.

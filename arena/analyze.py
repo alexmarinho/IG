@@ -5,9 +5,15 @@
 
 Inputs: ``arena/runs/*`` (oracle logs and generated solvers), the agents'
 usage records (``results/agents.json``), the random-destruction baselines
-(``results/guided-random.json``), the race traces (``results/race/``) and the
-Python-IG baseline for generated solvers (``results/codegen-ig-python.json``).
-Every number in the write-up is read from the summary this produces.
+(``results/guided-random.json`` for 25 iterations, ``guided-random-100.json``
+for 100), the race traces (``results/race/``) and the Python-IG baseline for
+generated solvers (``results/codegen-ig-python.json``). Every number in the
+write-up is read from the summary this produces.
+
+Blind runs (``oracle.py init --blind``, the contamination control) are kept
+out of the direct table and compared with the named runs in their own table.
+A run whose note in ``agents.json`` starts with ``excluded`` (an oracle bug
+hit it and it was repeated) stays in ``summary.json`` but in no table.
 """
 from __future__ import annotations
 
@@ -48,12 +54,23 @@ def gap(cost: float, ref: float) -> float:
     return 100.0 * (cost - ref) / ref
 
 
+def replicate(run: str) -> int:
+    """The replicate number in a run's name: ``direct-NCOS_41-opus-s2`` -> 2."""
+    tail = run.rsplit("-s", 1)[1]
+    return int(tail.split("-")[0])
+
+
 def load_runs() -> list[dict]:
     agents = json.loads((RES / "agents.json").read_text())
     runs = []
     for d in sorted(RUNS.iterdir()):
         cfg = json.loads((d / "config.json").read_text())
+        cfg.pop("blind_ids", None)
+        cfg.pop("blind_families", None)
         rec = {"run": d.name, **cfg, **agents.get(d.name, {})}
+        rec["blind"] = cfg.get("blind") is not None
+        rec["rep"] = replicate(d.name)
+        rec["excluded"] = rec.get("note", "").startswith("excluded")
         calls = []
         if (d / "calls.jsonl").exists():
             calls = [json.loads(x) for x in (d / "calls.jsonl").read_text().splitlines() if x]
@@ -67,7 +84,7 @@ def load_runs() -> list[dict]:
             t0 = calls[0]["t"]
             rec["wall_s"] = log[-1]["t"] - t0
             # best-so-far after each step, with the time it was reached
-            rec["trace"] = [(r["t"] - t0, r["best"] / 10) for r in log]
+            rec["trace"] = [(r["t"] - t0, r["best"] / 10) for r in log if r["best"] is not None]
             if cfg["mode"] == "guided":
                 rec["removed"] = [len(r["remove"]) for r in log]
                 rec["cost_after"] = [r["cost"] / 10 for r in log]
@@ -122,38 +139,65 @@ def main() -> None:
 
     # ---------------------------------------------------------------- direct
     direct = defaultdict(dict)
+    blind = defaultdict(lambda: defaultdict(lambda: {"named": [], "blind": []}))
     for r in runs:
-        if r["mode"] != "direct":
+        if r["mode"] != "direct" or r["excluded"]:
             continue
-        cell = direct[r["instance_name"]].setdefault(r["model"], [])
-        cell.append({"best": r["best"], "gap": gap(r["best"], ref[r["instance_name"]]),
-                     "steps": r["steps_used"], "wall_min": r["wall_s"] / 60,
-                     "tokens": r.get("tokens"), "seed": r["seed"], "ok": r["protocol_ok"]})
+        entry = {"best": r["best"], "gap": gap(r["best"], ref[r["instance_name"]]),
+                 "steps": r["steps_used"], "wall_min": r["wall_s"] / 60,
+                 "tokens": r.get("tokens"), "rep": r["rep"], "run": r["run"],
+                 "ok": r["protocol_ok"]}
+        if not r["blind"]:
+            direct[r["instance_name"]].setdefault(r["model"], []).append(entry)
+    for r in runs:
+        if r["mode"] == "direct" and r["blind"] and not r["excluded"]:
+            name = r["instance_name"]
+            blind[name][r["model"]]["blind"].append(
+                {"best": r["best"], "rep": r["rep"], "run": r["run"], "steps": r["steps_used"]})
+    for name, per in blind.items():
+        for m, cell in per.items():
+            cell["named"] = [{"best": x["best"], "rep": x["rep"], "run": x["run"],
+                              "steps": x["steps"]} for x in direct[name].get(m, [])]
+            for k in ("named", "blind"):
+                cell[k].sort(key=lambda x: x["rep"])
     summary["direct"] = direct
+    summary["blind"] = blind
 
     # ---------------------------------------------------------------- guided
     rand = json.loads((RES / "guided-random.json").read_text())
+    rand100 = json.loads((RES / "guided-random-100.json").read_text())
     guided = defaultdict(dict)
+    guided100 = defaultdict(lambda: defaultdict(dict))
     for r in runs:
-        if r["mode"] != "guided":
+        if r["mode"] != "guided" or r["excluded"]:
             continue
         name = r["instance_name"]
-        base = rand[name]["by_d"]
+        long = r["steps"] == 100
+        base = (rand100 if long else rand)[name]["by_d"]
         best_d = min(base, key=lambda d: statistics.median(base[d]["final_sorted"]))
         finals = base[best_d]["final_sorted"]
         k = r["steps_used"]
         # the random replicate's best after the same number of iterations the LLM used
         at_k = base[best_d]["median"][k]
         beaten_by = sum(1 for x in finals if x < r["best"]) / len(finals)
-        guided[name][r["model"]] = {
+        rec = {
             "best": r["best"], "gap": gap(r["best"], ref[name]), "iters": k,
+            "budget": r["steps"],
             "mean_d": statistics.mean(r["removed"]), "wall_min": r["wall_s"] / 60,
             "random_best_d": int(best_d), "random_median_final": statistics.median(finals),
             "random_median_at_k": at_k, "random_min_final": finals[0],
             "share_random_better": beaten_by, "trace": r["trace"],
             "ok": r["protocol_ok"]}
+        if long:
+            # "full": the prompt required all 100 submissions (guided100full-*)
+            variant = "full" if r["run"].startswith("guided100full-") else "self"
+            guided100[name][variant][r["model"]] = rec
+        else:
+            guided[name][r["model"]] = rec
     summary["guided"] = guided
     summary["guided_random"] = rand
+    summary["guided100"] = guided100
+    summary["guided_random_100"] = rand100
 
     # ---------------------------------------------------------------- codegen
     ig = json.loads((RES / "codegen-ig-python.json").read_text())
@@ -228,6 +272,11 @@ def cell(cost: float | None, ref: float) -> str:
     return f"{fmt(cost)} ({g:+.2f}%){mark}" if cost != ref else f"{fmt(cost)}{mark}"
 
 
+def mark(cost: float, ref: float) -> str:
+    """A value with ★ below the reference or ✓ equal to it."""
+    return fmt(cost) + (" ★" if cost < ref else (" ✓" if cost == ref else ""))
+
+
 def first_reach(points: list, target: float) -> float | None:
     for t, _, c in points:
         if c <= target:
@@ -271,6 +320,21 @@ def markdown(s: dict, ref: dict) -> str:
             reach = f"not in {round(horizon)} s ({len(hit)}/{len(ts)} runs)"
         out.append(f"| `{name}` | {fmt(b['best'])} | {b['wall_min']:.1f} min | {reach} |")
     out.append("")
+    # ---- contamination control: named vs blind, every run listed
+    blind_m = [m for m in order_m if any(m in per for per in s["blind"].values())]
+    out.append("| instance | n | best known | "
+               + " | ".join(f"{NAME_SHORT[m]}, named | {NAME_SHORT[m]}, blind" for m in blind_m)
+               + " |")
+    out.append("|---|---:|---:|" + "---:|---:|" * len(blind_m))
+    for name in sorted(s["blind"], key=lambda k: (n_of(s, k), k)):
+        cells = []
+        for m in blind_m:
+            pair = s["blind"][name].get(m, {"named": [], "blind": []})
+            for k in ("named", "blind"):
+                xs = pair[k]
+                cells.append(" · ".join(mark(x["best"], ref[name]) for x in xs) if xs else "–")
+        out.append(f"| `{name}` | {n_of(s, name)} | {fmt(ref[name])} | " + " | ".join(cells) + " |")
+    out.append("")
     # ---- guided
     out.append("| instance | random destruction, 25 iterations: median [10–90%] | "
                + " | ".join(MODEL_NAMES[m].replace("Claude ", "") for m in order_m) + " |")
@@ -292,6 +356,38 @@ def markdown(s: dict, ref: dict) -> str:
         out.append(f"| `{name}` | {fmt(statistics.median(fin))} [{fmt(q(0.1))}–{fmt(q(0.9))}], d={d} | "
                    + " | ".join(cells) + " |")
     out.append("")
+    # ---- guided, 100 iterations
+    g100 = s["guided100"]
+    if g100:
+        rand = s["guided_random_100"]
+        m100 = [m for m in order_m if any(m in v for per in g100.values() for v in per.values())]
+        out.append("| instance | budget used | random destruction, 100 iterations: median [10–90%], "
+                   "best of 400 | " + " | ".join(MODEL_NAMES[m].replace("Claude ", "") for m in m100)
+                   + " |")
+        out.append("|---|---|---:|" + "---:|" * len(m100))
+        for name in g100:
+            for variant in ("self", "full"):
+                per = g100[name].get(variant)
+                if not per:
+                    continue
+                d = str(next(iter(per.values()))["random_best_d"])
+                fin = rand[name]["by_d"][d]["final_sorted"]
+                q = lambda f: fin[min(len(fin) - 1, int(f * (len(fin) - 1) + 0.5))]
+                cells = []
+                for m in m100:
+                    g = per.get(m)
+                    if not g:
+                        cells.append("–")
+                        continue
+                    share = sum(1 for x in fin if x <= g["best"]) / len(fin)
+                    used = "" if g["iters"] == g["budget"] else f", {g['iters']} it."
+                    pct = f"{100 * share:.1f}" if 0 < share < 0.01 else f"{100 * share:.0f}"
+                    cells.append(f"{fmt(g['best'])} ({pct}%{used})")
+                label = "model's choice" if variant == "self" else "all 100 required"
+                out.append(f"| `{name}` | {label} | {fmt(statistics.median(fin))} "
+                           f"[{fmt(q(0.1))}–{fmt(q(0.9))}], {fmt(fin[0])}, d={d} | "
+                           + " | ".join(cells) + " |")
+        out.append("")
     # ---- codegen
     sol = s["codegen"]["solvers"]
     keys = sorted(sol, key=lambda k: (order_m.index(sol[k]["model"]), k))

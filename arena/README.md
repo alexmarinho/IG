@@ -5,8 +5,8 @@ operator for the Iterated Greedy. The arena asks the blunter question: put a
 model in the optimizer's seat and race it against the metaheuristics, on the
 same instances, under rules that can be audited after the fact.
 
-Four Claude models took part in December 2026 — Fable 5.2, Opus 5.5, Sonnet 5.5
-and Haiku 5.5 — in 63 runs. Every prompt, every call and every schedule they
+Four Claude models took part on 17 and 18 December 2026 — Fable 5.2, Opus 5.5,
+Sonnet 5.5 and Haiku 5.5 — in 120 runs. Every prompt, every call and every schedule they
 produced is kept under [`runs/`](runs/). The numbers, with their protocols, are
 in [RESULTS.md → the arena](../RESULTS.md#the-arena-metaheuristics-vs-language-models).
 
@@ -41,6 +41,10 @@ people actually make.
   ([`results/records.json`](results/records.json), `test_arena.py`).
 - **No targets.** A model never sees a best-known value. It is told to use the
   whole budget unless it is certain it has reached the optimum.
+- **Blind control.** `--blind SEED` gives the model an isomorphic copy of the
+  instance: job and family ids shuffled, no name. Costs are unchanged, so a
+  blind run compares one-to-one with a named one; the log keeps the submitted
+  ids and the same schedules in the instance's own ids.
 
 ## Reproduce
 
@@ -51,6 +55,8 @@ the run's path, and read the result:
 ```bash
 python3 arena/oracle.py init arena/runs/my-run --mode direct --instance masclib/NCOS_31.csv --model my-model
 python3 arena/oracle.py status arena/runs/my-run
+# the same, disguised: shuffled ids, no instance name (keep the name out of the folder too)
+python3 arena/oracle.py init arena/runs/blind-x1 --mode direct --instance masclib/NCOS_41.csv --model my-model --blind 7
 ```
 
 For codegen, `arena/codegen.py init`, then
@@ -60,6 +66,7 @@ plain scripts:
 
 ```bash
 python3 arena/baselines.py --out arena/results/guided-random.json   # 400 random-destruction runs
+python3 arena/baselines.py --out arena/results/guided-random-100.json --iters 100 --instances NCOS_41 STC_NCOS_41a
 python3 arena/codegen.py baseline --out arena/results/codegen-ig-python.json
 cd engine && cargo run --release --example race_trace -- ../masclib/NCOS_41.csv --seconds 10 --seed 1
 python3 arena/analyze.py && python3 arena/plots.py                   # tables and charts
@@ -81,12 +88,21 @@ results/         agent accounting, baselines, race traces, records
 
 ## Read with care
 
-- **Small samples.** One run per model and instance (two for Opus on
-  `NCOS_41` and `NCOS_41a`); the tables report what happened, not a
-  distribution.
+- **Small samples.** One to four runs per model and instance; the tables
+  report what happened, not a distribution.
 - **Public instances.** MaScLib has been public since 2015 and the brief names
   the instance, so a model could in principle recall a published value. A
-  schedule *better* than anything published cannot be recalled.
+  schedule *better* than anything published cannot be recalled, and the blind
+  reruns of the seven large instances matched the named runs (RESULTS.md, "Did
+  the models remember?"). The blind copy keeps the numbers, so a model that had
+  memorised a file row by row could still recognise it.
+- **Models stop early.** The brief allows stopping when certain; many runs
+  used fewer steps than allowed. Three guided runs were repeated with one added
+  sentence requiring the full budget (`guided100full-*`).
+- **Two oracle bugs, fixed 2026-12-18.** Totals of a million or more were
+  printed rounded to six digits, and a step with no feasible candidate made the
+  next submission crash. The five runs they affected were repeated; the
+  originals are kept and marked `excluded` in `results/agents.json`.
 - **Generous feedback.** Direct mode returns a per-job timeline, more than a
   black-box optimizer gets.
 - **Different clocks.** Model wall-clock includes thinking and tool latency on

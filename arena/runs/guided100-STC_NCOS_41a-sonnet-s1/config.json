@@ -1,0 +1,9 @@
+{
+ "mode": "guided",
+ "instance": "masclib/STC_NCOS_41a.csv",
+ "model": "sonnet",
+ "seed": 1,
+ "steps": 100,
+ "dmax": 8,
+ "created": 1797626042.5926154
+}

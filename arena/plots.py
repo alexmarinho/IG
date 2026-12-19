@@ -108,16 +108,22 @@ def fmt(v: float) -> str:
 # ---------------------------------------------------------------- chart 1
 
 
-def chart_guided(s: dict, name: str, path: Path) -> None:
-    """Best cost per iteration: LLM-chosen destruction vs random destruction."""
-    per = s["guided"][name]
-    base = s["guided_random"][name]["by_d"]
+def chart_guided(s: dict, name: str, path: Path, long: bool = False) -> None:
+    """Best cost per iteration: LLM-chosen destruction vs random destruction.
+
+    ``long`` draws the 100-iteration runs (the model's own stopping point)
+    against the 100-iteration baseline instead of the 25-iteration ones.
+    """
+    per = s["guided100"][name]["self"] if long else s["guided"][name]
+    rand = s["guided_random_100" if long else "guided_random"][name]
+    base = rand["by_d"]
     d = str(next(iter(per.values()))["random_best_d"])
     ref = s["reference"][name]
     W, H = 800, 440
     L, R, T, B = 64, 210, 84, 46
     pw, ph = W - L - R, H - T - B
-    iters = s["guided_random"][name]["iters"]
+    iters = rand["iters"]
+    tick = 5 if iters <= 25 else 10
     ys = [v for m in per.values() for _, v in m["trace"]]
     ys += base[d]["q90"] + [ref]
     lo, hi = min(ys + base[d]["q10"]), max(ys)
@@ -132,11 +138,12 @@ def chart_guided(s: dict, name: str, path: Path) -> None:
            15, INK, weight=600)
     g.text(L, 48, "Best cost after each iteration; lower is better. Same start, same greedy repair,",
            12, INK2)
-    g.text(L, 64, "same 25 iterations. Grey band: 10–90% of 400 runs with random destruction.", 12, INK2)
+    g.text(L, 64, f"same {iters} iterations. Grey band: 10–90% of {len(base[d]['final_sorted'])} runs "
+           "with random destruction.", 12, INK2)
     for t in nice_ticks(lo, hi):
         g.line(L, Y(t), L + pw, Y(t))
         g.text(L - 8, Y(t) + 4, fmt(t), 11, INK2, "end")
-    for i in range(0, iters + 1, 5):
+    for i in range(0, iters + 1, tick):
         g.text(X(i), T + ph + 18, str(i), 11, INK2, "middle")
     g.text(L + pw / 2, H - 12, "iteration", 11, INK2, "middle")
     g.line(L, T + ph, L + pw, T + ph, AXIS)
@@ -181,7 +188,7 @@ def chart_time(s: dict, name: str, path: Path, models=("opus",)) -> None:
     ref = s["published"][name] if "published" in s else s["reference"][name]
     race = s["race"][name]
     runs = [r for r in s["runs"] if r["mode"] == "direct" and r.get("instance_name") == name
-            and r["model"] in models]
+            and r["model"] in models and not r.get("blind") and not r.get("excluded")]
     W, H = 800, 440
     L, R, T, B = 64, 210, 84, 46
     pw, ph = W - L - R, H - T - B
@@ -230,7 +237,7 @@ def chart_time(s: dict, name: str, path: Path, models=("opus",)) -> None:
             g.dot(x, y, COLOR[r["model"]], 4)
         g.dot(pts[-1][0], pts[-1][1], COLOR[r["model"]], 4.5)
         ends.append((pts[-1][1], COLOR[r["model"]],
-                     f"{NAME[r['model']]}, run {r['seed']}:  {fmt(r['best'])}"))
+                     f"{NAME[r['model']]}, run {r['rep']}:  {fmt(r['best'])}"))
     ly = place_labels([y for y, _, _ in ends], 15)
     for (y0, c, label), y in zip(ends, ly):
         g.add(f'<rect x="{L + pw + 10:.1f}" y="{y - 9:.1f}" width="10" height="3" rx="1.5" fill="{c}"/>')
@@ -244,6 +251,8 @@ def main() -> None:
     s["published"] = {k: float(v[1]) for k, v in bench.items()}
     OUT.mkdir(parents=True, exist_ok=True)
     chart_guided(s, "GPU_RUSH_60", OUT / "arena-guided-gpu-rush-60.svg")
+    if "NCOS_41" in s.get("guided100", {}):
+        chart_guided(s, "NCOS_41", OUT / "arena-guided100-ncos41.svg", long=True)
     if "race" in s and "NCOS_41" in s["race"]:
         chart_time(s, "NCOS_41", OUT / "arena-ncos41-clock.svg")
     print("written to", OUT)

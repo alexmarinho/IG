@@ -1,0 +1,100 @@
+{"step": 1, "t": 1797633229.9075253, "why": "low weight-per-time jobs sitting mid-schedule delay many late jobs; push them to the tail", "remove": [66, 82, 50, 59, 33, 35, 64, 38], "cost_before": 238510, "cost": 208700, "best": 208700}
+{"step": 2, "t": 1797633263.6508508, "why": "early jobs with large slack occupy time ahead of late jobs; reinsert them just before their due dates", "remove": [77, 78, 85, 87, 47, 27, 28, 3], "cost_before": 208700, "cost": 202820, "best": 202820}
+{"step": 3, "t": 1797633545.3993764, "why": "fill idle time 2-22 with early-released jobs and pull early-released late jobs into the gaps this creates", "remove": [12, 70, 37, 15, 4, 53, 29, 43], "cost_before": 202820, "cost": 185770, "best": 185770}
+{"step": 4, "t": 1797633661.4452684, "why": "70 into the 4-15 idle gap; slack on-time jobs move to just-in-time so late jobs finish earlier", "remove": [70, 89, 58, 36, 54, 45, 56, 23], "cost_before": 185770, "cost": 164520, "best": 164520}
+{"step": 5, "t": 1797633790.3784027, "why": "fill idle gap 39-45 with early jobs to shift the tail, and reorder the tail by weight per time", "remove": [24, 13, 3, 58, 36, 38, 50, 46], "cost_before": 164520, "cost": 160810, "best": 160810}
+{"step": 6, "t": 1797633833.577653, "why": "on-time jobs with slack before the late cluster 258-321 should run just-in-time so late jobs move up", "remove": [75, 32, 31, 30, 74, 9, 8, 21], "cost_before": 160810, "cost": 156420, "best": 156420}
+{"step": 7, "t": 1797633868.0297885, "why": "reorder late jobs 260-460 closer to weight-per-time order and put near-due jobs back on time", "remove": [36, 38, 66, 89, 31, 62, 49, 60], "cost_before": 156420, "cost": 154960, "best": 154960}
+{"step": 8, "t": 1797633902.313328, "why": "low-ratio 89 blocks many late jobs; slack jobs 74/21/32/26 should run just-in-time; re-place 9/60/56", "remove": [89, 74, 21, 32, 9, 26, 60, 56], "cost_before": 154960, "cost": 150710, "best": 150710}
+{"step": 9, "t": 1797633932.321787, "why": "re-place misplaced 74 (late 54), slack job 56, low-ratio 89, and small tail fixes 57/38", "remove": [74, 56, 89, 57, 38], "cost_before": 150710, "cost": 149390, "best": 149390}
+{"step": 10, "t": 1797634088.1106653, "why": "29 can fill the idle gap at 90-93 so everything after 239 shifts earlier; 56 has big slack; 25 after 73 fixes its lateness", "remove": [29, 56, 25, 11], "cost_before": 149390, "cost": 149210, "best": 149210}
+{"step": 11, "t": 1797634117.7618515, "why": "15 into idle 19-21 and 17 before 3 removes 2 idle units so the tail shifts earlier; re-place slack job 56", "remove": [15, 17, 56], "cost_before": 149210, "cost": 148810, "best": 148810}
+{"step": 12, "t": 1797634182.6662307, "why": "20 waits for its release and leaves idle at 220; 11 has huge slack early in the schedule", "remove": [20, 11], "cost_before": 148810, "cost": 147810, "best": 147810}
+{"step": 13, "t": 1797634245.3025537, "why": "29 waits for release at 68 creating idle; 60 fits on time near 226; 56 before 75; 79 just-in-time after 73", "remove": [29, 60, 56, 79], "cost_before": 147810, "cost": 147500, "best": 147500}
+{"step": 14, "t": 1797634313.362426, "why": "29 (slack 139) should fill the idle 91-93 slot so jobs after 141 move up; 56 before 75", "remove": [29, 56], "cost_before": 147500, "cost": 146790, "best": 146790}
+{"step": 15, "t": 1797634357.8243628, "why": "25 before 73 removes the idle unit at 185; 74 can be on time near 272 at modest cost to slack jobs", "remove": [25, 74], "cost_before": 146790, "cost": 145410, "best": 145410}
+{"step": 16, "t": 1797634377.3342602, "why": "24 before 17 removes an idle unit at 21-23 so the whole tail shifts; 75/9/32 reordered by ratio in the late cluster", "remove": [24, 75, 9, 32], "cost_before": 145410, "cost": 144230, "best": 144230}
+{"step": 17, "t": 1797634493.375286, "why": "fine-tune: on-time fillers 58/36/8/20 as late as possible, 9 and 45 ahead of lower-ratio late jobs", "remove": [58, 36, 9, 45, 20, 8], "cost_before": 144230, "cost": 144480, "best": 144230}
+{"step": 18, "t": 1797634508.6970117, "why": "36 is late 9 at the tail but fits on time before 38; 40 can slot before 23 without lateness", "remove": [36, 40], "cost_before": 144480, "cost": 143560, "best": 143560}
+{"step": 19, "t": 1797634588.9767263, "why": "56 (ratio .5) blocks higher-ratio late jobs 31/32/21; 87 has slack to run after 60 so 60 is on time", "remove": [56, 87], "cost_before": 143560, "cost": 142660, "best": 142660}
+{"step": 20, "t": 1797634626.3333983, "why": "25 and 4 have slack and delay 72; 88 should run before 52 so both are on time", "remove": [25, 4, 52], "cost_before": 142660, "cost": 143000, "best": 142660}
+{"step": 21, "t": 1797634645.4834394, "why": "52 was put too early and pushes 60/87/20/6/88 late; it belongs right after 88", "remove": [52], "cost_before": 143000, "cost": 142210, "best": 142210}
+{"step": 22, "t": 1797634671.6063526, "why": "45 belongs after 75 by ratio; 22 fits on time ahead of 80", "remove": [45, 22], "cost_before": 142210, "cost": 141880, "best": 141880}
+{"step": 23, "t": 1797634890.8603158, "why": "75 (w10) should run before 9 which stays on time", "remove": [9], "cost_before": 141880, "cost": 141780, "best": 141780}
+{"step": 24, "t": 1797634967.9503775, "why": "20 (weight 1) is better late just before the filler block so the overloaded cluster moves up 2 units", "remove": [20], "cost_before": 141780, "cost": 141560, "best": 141560}
+{"step": 25, "t": 1797635134.8237329, "why": "perturb the 253-305 cluster segment to let the repair search a different ordering", "remove": [62, 63, 74, 54, 55, 30, 8, 52], "cost_before": 141560, "cost": 142180, "best": 141560}
+{"step": 26, "t": 1797635149.0129595, "why": "30 and 8 fit on time before 55/75 again", "remove": [30, 8], "cost_before": 142180, "cost": 141560, "best": 141560}
+{"step": 27, "t": 1797635208.2772343, "why": "perturb the cluster-to-chronic boundary to test alternative orderings of fillers and first chronic jobs", "remove": [83, 84, 58, 57, 80, 23], "cost_before": 141560, "cost": 142210, "best": 141560}
+{"step": 28, "t": 1797635257.5314226, "why": "restore 57 right after 89, 80 among on-time fillers, 84 after 83 and 58 after 84", "remove": [84, 80, 57, 58], "cost_before": 142210, "cost": 141600, "best": 141560}
+{"step": 29, "t": 1797635369.5075924, "why": "put 84 back with 83 after the on-time fillers 80 and 23", "remove": [84, 23], "cost_before": 141600, "cost": 141560, "best": 141560}
+{"step": 30, "t": 1797635512.6431434, "why": "40 and 4 can fill 124-130 in place of 51 (which has slack) so 40 is on time", "remove": [51, 40, 4], "cost_before": 141560, "cost": 141520, "best": 141520}
+{"step": 31, "t": 1797635753.5147815, "why": "Let 52 fill the front gap at 88 so 53 moves into the cluster after 62.", "remove": [52, 53], "cost_before": 141520, "cost": 141100, "best": 141100}
+{"step": 32, "t": 1797635758.9099023, "why": "Reinsert 63 after 62 so 62 is on time and 63 is only 2 late.", "remove": [63], "cost_before": 141100, "cost": 141040, "best": 141040}
+{"step": 33, "t": 1797635803.381568, "why": "Move 6 into the front and 10 into the cluster after 45, with 2 filling slot 129.", "remove": [10, 2, 6], "cost_before": 141040, "cost": 140820, "best": 140820}
+{"step": 34, "t": 1797636414.5054536, "why": "Put 55 before 30: 55 becomes on time and 30 is 3 late, saving 3.", "remove": [30], "cost_before": 140820, "cost": 140790, "best": 140790}
+{"step": 35, "t": 1797637071.4060786, "why": "Prep: put 77 before 47 so the prefix can later run without 47.", "remove": [77], "cost_before": 140790, "cost": 140790, "best": 140790}
+{"step": 36, "t": 1797637077.8127983, "why": "Prep: put 76 right after 77 so 47 can later leave without idle before 44.", "remove": [76], "cost_before": 140790, "cost": 140790, "best": 140790}
+{"step": 37, "t": 1797637081.944334, "why": "Move 51 into the prefix after 76 and 47 into the 130-217 block, to free 47 later.", "remove": [47, 51], "cost_before": 140790, "cost": 140790, "best": 140790}
+{"step": 38, "t": 1797637086.0153031, "why": "Retry: 51 into the prefix after 76 and 47 into the 130-217 block.", "remove": [47, 51], "cost_before": 140790, "cost": 140790, "best": 140790}
+{"step": 39, "t": 1797637089.9226596, "why": "Swap 47 (w1) to the tail and 48 (w2) into the front at 160-166, where it is on time.", "remove": [47, 48], "cost_before": 140790, "cost": 140790, "best": 140790}
+{"step": 40, "t": 1797637093.388141, "why": "Retry: if 48 takes the front slot first, 47 must go to the tail.", "remove": [47, 48], "cost_before": 140790, "cost": 138530, "best": 138530}
+{"step": 41, "t": 1797637264.3786635, "why": "Put 26 in the prefix, 60 before 61 and 29 after 63, so the 217-266 block starts 3 earlier and 63 is on time.", "remove": [29, 26, 60], "cost_before": 138530, "cost": 138530, "best": 138530}
+{"step": 42, "t": 1797637282.4591765, "why": "Put 26 in the prefix after 14 so the front ends 3 earlier, and 29 after 63.", "remove": [29, 26], "cost_before": 138530, "cost": 138470, "best": 138470}
+{"step": 43, "t": 1797637538.226879, "why": "Put 20 early in the cluster where it is on time; the +2 push costs 51 against the 63 it saves.", "remove": [20], "cost_before": 138470, "cost": 138350, "best": 138350}
+{"step": 44, "t": 1797637584.94267, "why": "Reinsert 74 before 29/53 so it is on time (due 281).", "remove": [74], "cost_before": 138350, "cost": 138290, "best": 138290}
+{"step": 45, "t": 1797637589.3642905, "why": "Put 30 right after 54 so 30 is on time and 55 takes the lateness (25 against 30).", "remove": [30], "cost_before": 138290, "cost": 138240, "best": 138240}
+{"step": 46, "t": 1797637882.2627764, "why": "Check whether 8 (late 1) finds a cheaper spot.", "remove": [8], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 47, "t": 1797637909.1191561, "why": "Re-optimise the overloaded 282-312 segment to look for a cheaper ordering.", "remove": [54, 30, 55, 8, 75, 45], "cost_before": 138240, "cost": 138330, "best": 138240}
+{"step": 48, "t": 1797637913.7311273, "why": "Repair: put 9 back before 45 so it is on time.", "remove": [9], "cost_before": 138330, "cost": 138240, "best": 138240}
+{"step": 49, "t": 1797637935.3757613, "why": "Check whether 57 and 80 (slightly late) find cheaper spots around 22/34/23.", "remove": [57, 80], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 50, "t": 1797637980.9361944, "why": "Test reinsertion of the w1 tail pair 35/33.", "remove": [35, 33], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 51, "t": 1797637990.557775, "why": "Test reinsertion of the w1 p6 tail jobs.", "remove": [47, 46, 50], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 52, "t": 1797638002.2965956, "why": "Check whether 56 has a cheaper insertion point.", "remove": [56], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 53, "t": 1797638008.1886635, "why": "Check whether 89 has a cheaper insertion point.", "remove": [89], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 54, "t": 1797638015.1115265, "why": "Check whether 84 has a cheaper insertion point.", "remove": [84], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 55, "t": 1797638021.353068, "why": "Check whether 81 (the largest single cost) has a cheaper insertion point.", "remove": [81], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 56, "t": 1797638028.8136675, "why": "Check the tail jobs 64 and 82 for cheaper insertion points.", "remove": [64, 82], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 57, "t": 1797638034.3305988, "why": "Check cluster jobs 21 and 22 for cheaper slots.", "remove": [21, 22], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 58, "t": 1797638039.579386, "why": "Check 23 at the cluster end for a cheaper slot.", "remove": [23], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 59, "t": 1797638045.2940068, "why": "Check 58 (late 1) for a cheaper slot.", "remove": [58], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 60, "t": 1797638049.9577281, "why": "Check 45 (late 17) for a cheaper slot.", "remove": [45], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 61, "t": 1797638056.4840286, "why": "Check 54 (late 2) for a cheaper slot.", "remove": [54], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 62, "t": 1797638061.9493127, "why": "Check 75 (late 1) for a cheaper slot.", "remove": [75], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 63, "t": 1797638066.2080324, "why": "Check 55 (late 5) for a cheaper slot.", "remove": [55], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 64, "t": 1797638073.4070015, "why": "Check 10 for a cheaper slot.", "remove": [10], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 65, "t": 1797638077.9680033, "why": "Check 31 for a cheaper slot.", "remove": [31], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 66, "t": 1797638108.5117373, "why": "Check 32 for a cheaper slot.", "remove": [32], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 67, "t": 1797638119.7863688, "why": "Check 34 for a cheaper slot.", "remove": [34], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 68, "t": 1797638119.9235475, "why": "Check 11 for a cheaper slot.", "remove": [11], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 69, "t": 1797638625.547101, "why": "Pull 14 to the earliest zero-cost slot after 77 to prepare a gap filler for 81.", "remove": [14], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 70, "t": 1797638632.8312168, "why": "Pull 13 to the zero-cost slot right after 14 as the second gap filler.", "remove": [13], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 71, "t": 1797638637.471702, "why": "Move tight job 0 earlier so later fillers can go before it at zero cost.", "remove": [0], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 72, "t": 1797638641.915512, "why": "Pull 18 to the zero-cost slot after 24 so early-released work fills the region before 44.", "remove": [18], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 73, "t": 1797638646.95679, "why": "Pull 16 to the zero-cost slot after 24, completing the early filler block ahead of 76.", "remove": [16], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 74, "t": 1797638658.1546028, "why": "Free 76 so 81 can run on time at 44-54; 76 is cheaper in the tail.", "remove": [76, 81], "cost_before": 138240, "cost": 138240, "best": 138240}
+{"step": 75, "t": 1797638688.444397, "why": "Retry: free 76 so 81 runs on time at 44-54 and 76 goes to the tail.", "remove": [76, 81], "cost_before": 138240, "cost": 136180, "best": 136180}
+{"step": 76, "t": 1797638776.459906, "why": "Take 1 unit out of the overfull prefix so 69 starts on time; 5 has slack after 69.", "remove": [5], "cost_before": 136180, "cost": 136150, "best": 136150}
+{"step": 77, "t": 1797638783.313457, "why": "Put 45 after 10 so heavy job 10 finishes on time.", "remove": [45], "cost_before": 136150, "cost": 136100, "best": 136100}
+{"step": 78, "t": 1797638893.4875767, "why": "Check whether 63 has a cheaper slot after the shift.", "remove": [63], "cost_before": 136100, "cost": 136100, "best": 136100}
+{"step": 79, "t": 1797638949.074724, "why": "Re-pack the overloaded 283-299 segment in a fresh random order.", "remove": [54, 55, 30, 8], "cost_before": 136100, "cost": 136090, "best": 136090}
+{"step": 80, "t": 1797638976.3803904, "why": "Re-pack the late due-295 jobs and 57 in a fresh random order.", "remove": [45, 56, 89, 57], "cost_before": 136090, "cost": 136180, "best": 136090}
+{"step": 81, "t": 1797638991.1007473, "why": "Repair: restore 45 after 10 and 56 after 21.", "remove": [45, 56], "cost_before": 136180, "cost": 136090, "best": 136090}
+{"step": 82, "t": 1797639205.4793608, "why": "Try to move 20 behind 61 so that an earlier shift does not leave idle time at 219-221.", "remove": [20], "cost_before": 136090, "cost": 136090, "best": 136090}
+{"step": 83, "t": 1797639282.0853388, "why": "Move 5 and 19 into the prefix and 28 right after 63, so 63 finishes on time.", "remove": [5, 19, 28, 20], "cost_before": 136090, "cost": 136120, "best": 136090}
+{"step": 84, "t": 1797639296.7799358, "why": "With 20 now behind 61: 19 fills the prefix, 28 goes after 63 so 63 and 69 finish on time.", "remove": [19, 28], "cost_before": 136120, "cost": 136030, "best": 136030}
+{"step": 85, "t": 1797639325.5062432, "why": "Check 75 for a cheaper slot after the front shift.", "remove": [75], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 86, "t": 1797639340.0269356, "why": "Check 54 for a cheaper slot.", "remove": [54], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 87, "t": 1797639355.678973, "why": "Check 55 for a cheaper slot.", "remove": [55], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 88, "t": 1797639368.2695413, "why": "Check 32 for a cheaper slot.", "remove": [32], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 89, "t": 1797639368.4168346, "why": "Check 57 for a cheaper slot.", "remove": [57], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 90, "t": 1797639373.9024343, "why": "Check 80 for a cheaper slot.", "remove": [80], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 91, "t": 1797639374.0587606, "why": "Check 58 for a cheaper slot.", "remove": [58], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 92, "t": 1797639378.0686176, "why": "Check 76 for a cheaper tail slot.", "remove": [76], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 93, "t": 1797639378.2170482, "why": "Check 89 for a cheaper slot.", "remove": [89], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 94, "t": 1797639382.0544362, "why": "Check 56 for a cheaper slot.", "remove": [56], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 95, "t": 1797639382.20866, "why": "Check 84 for a cheaper slot.", "remove": [84], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 96, "t": 1797639387.49609, "why": "Check 9 for a cheaper slot.", "remove": [9], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 97, "t": 1797639387.6628482, "why": "Check 21 for a cheaper slot.", "remove": [21], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 98, "t": 1797639391.900778, "why": "Check 31 for a cheaper slot.", "remove": [31], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 99, "t": 1797639392.040774, "why": "Check 23 for a cheaper slot.", "remove": [23], "cost_before": 136030, "cost": 136030, "best": 136030}
+{"step": 100, "t": 1797639395.0255575, "why": "Final check of 11 for a cheaper slot.", "remove": [11], "cost_before": 136030, "cost": 136030, "best": 136030}

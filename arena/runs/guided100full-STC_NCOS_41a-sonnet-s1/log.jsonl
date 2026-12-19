@@ -1,0 +1,100 @@
+{"step": 1, "t": 1797639582.644868, "why": "reject cheap very late jobs to shorten the tail", "remove": [6, 8, 11, 36, 14, 16], "cost_before": 222010, "cost": 216910, "best": 216910}
+{"step": 2, "t": 1797639601.4930773, "why": "drop late small jobs", "remove": [20, 18, 4, 11], "cost_before": 216910, "cost": 213500, "best": 213500}
+{"step": 3, "t": 1797639607.3006868, "why": "move trailing family 0 block into the earlier family 0 block", "remove": [35, 30, 38, 65, 84], "cost_before": 213500, "cost": 207010, "best": 207010}
+{"step": 4, "t": 1797639613.1175432, "why": "merge trailing family 2 block into earlier family 2 block", "remove": [63, 32, 31, 80, 54, 89, 9], "cost_before": 207010, "cost": 205910, "best": 205910}
+{"step": 5, "t": 1797639616.5687861, "why": "fold last family 2 pair into earlier block", "remove": [80, 89], "cost_before": 205910, "cost": 205910, "best": 205910}
+{"step": 6, "t": 1797639629.3001058, "why": "remove first family 0 block so family 2 starts earlier", "remove": [17, 12, 77], "cost_before": 205910, "cost": 205910, "best": 205910}
+{"step": 7, "t": 1797639654.2526598, "why": "re-sequence long family 1 jobs later (SPT-like)", "remove": [61, 75, 70, 69, 67, 79, 85, 88], "cost_before": 205910, "cost": 204280, "best": 204280}
+{"step": 8, "t": 1797639660.431275, "why": "move short family 1 jobs earlier", "remove": [22, 21, 36, 23, 73, 66], "cost_before": 204280, "cost": 203400, "best": 203400}
+{"step": 9, "t": 1797639711.2446742, "why": "resequence family 0 block 2 big jobs", "remove": [81, 71, 78, 84, 40], "cost_before": 203400, "cost": 203570, "best": 203400}
+{"step": 10, "t": 1797639715.9367006, "why": "drop 18 again, resequence big family 0 jobs", "remove": [18, 81, 84], "cost_before": 203570, "cost": 203300, "best": 203300}
+{"step": 11, "t": 1797639721.287943, "why": "resequence big family 0 jobs", "remove": [81, 84, 71, 74, 78, 41], "cost_before": 203300, "cost": 203280, "best": 203280}
+{"step": 12, "t": 1797639726.2401125, "why": "drop 18, retry stranded family 2 pair", "remove": [18, 80, 89, 20], "cost_before": 203280, "cost": 202840, "best": 202840}
+{"step": 13, "t": 1797639733.3072355, "why": "rebuild the opening so family 2 can start earlier", "remove": [17, 12, 77, 15, 27, 43, 39, 76], "cost_before": 202840, "cost": 202800, "best": 202800}
+{"step": 14, "t": 1797639738.035858, "why": "free the front gap", "remove": [17, 77], "cost_before": 202800, "cost": 202800, "best": 202800}
+{"step": 15, "t": 1797639744.8020504, "why": "reseat family 1 mid jobs", "remove": [42, 47, 51, 48, 49, 55, 46, 52], "cost_before": 202800, "cost": 202800, "best": 202800}
+{"step": 16, "t": 1797639774.0614433, "why": "clear late-release family 2 jobs and front family 0 so family 2 can start earlier", "remove": [17, 77, 43, 68, 10, 9, 63, 25], "cost_before": 202800, "cost": 203800, "best": 202800}
+{"step": 17, "t": 1797639780.527154, "why": "retry opening resequence", "remove": [77, 43, 68, 87], "cost_before": 203800, "cost": 202800, "best": 202800}
+{"step": 18, "t": 1797639785.1160219, "why": "resequence start of family 0 block 2", "remove": [13, 41, 40, 71, 28, 50], "cost_before": 202800, "cost": 202580, "best": 202580}
+{"step": 19, "t": 1797639791.0901642, "why": "resequence slightly late family 2 jobs", "remove": [24, 39, 72, 76, 68], "cost_before": 202580, "cost": 202460, "best": 202460}
+{"step": 20, "t": 1797639795.5603275, "why": "resequence early due family 0 jobs", "remove": [81, 71, 40, 41, 50, 78, 84], "cost_before": 202460, "cost": 202510, "best": 202460}
+{"step": 21, "t": 1797639811.5574088, "why": "resequence family 0 block tail", "remove": [44, 74, 57, 7, 38, 30, 35, 65], "cost_before": 202510, "cost": 201990, "best": 201990}
+{"step": 22, "t": 1797639815.3380833, "why": "resequence family 0 block head", "remove": [41, 40, 50, 71, 84, 81, 78, 53], "cost_before": 201990, "cost": 202220, "best": 201990}
+{"step": 23, "t": 1797639819.249933, "why": "drop 18 and resequence", "remove": [18, 81, 78, 84, 71, 40], "cost_before": 202220, "cost": 202160, "best": 201990}
+{"step": 24, "t": 1797639825.8063736, "why": "drop 18 and resequence again", "remove": [18, 81, 78, 84, 71, 50, 41], "cost_before": 202160, "cost": 201900, "best": 201900}
+{"step": 25, "t": 1797639833.028345, "why": "resequence family 0 block 2", "remove": [71, 40, 78, 84, 81, 20, 7, 53], "cost_before": 201900, "cost": 201790, "best": 201790}
+{"step": 26, "t": 1797639837.013429, "why": "resequence late family 0 jobs", "remove": [81, 84, 78, 71, 28, 45, 44, 7], "cost_before": 201790, "cost": 201890, "best": 201790}
+{"step": 27, "t": 1797639842.1336124, "why": "resequence family 0 block 2", "remove": [78, 81, 84, 53, 74, 28, 44, 20], "cost_before": 201890, "cost": 202160, "best": 201790}
+{"step": 28, "t": 1797639846.286453, "why": "drop 18, resequence", "remove": [18, 81, 71, 40, 41, 50, 7, 78], "cost_before": 202160, "cost": 201830, "best": 201790}
+{"step": 29, "t": 1797639859.1016102, "why": "resequence head of family 1 block", "remove": [19, 23, 22, 21, 11, 36, 34, 29], "cost_before": 201830, "cost": 201830, "best": 201790}
+{"step": 30, "t": 1797639862.9164283, "why": "resequence head of family 2 block", "remove": [72, 43, 87, 15, 68, 24, 39, 76], "cost_before": 201830, "cost": 201810, "best": 201790}
+{"step": 31, "t": 1797639872.1169994, "why": "resequence the late family 0 jobs", "remove": [40, 41, 50, 71, 78, 44, 81, 84], "cost_before": 201810, "cost": 201850, "best": 201790}
+{"step": 32, "t": 1797639878.4207547, "why": "move big late family 0 jobs", "remove": [81, 84, 78, 71], "cost_before": 201850, "cost": 202040, "best": 201790}
+{"step": 33, "t": 1797639878.5722327, "why": "reseat family 1 sixes", "remove": [42, 47, 49, 46, 55, 48, 52, 51], "cost_before": 202040, "cost": 202040, "best": 201790}
+{"step": 34, "t": 1797639882.7847452, "why": "drop 18, resequence family 0", "remove": [18, 71, 78, 81, 84, 20, 7, 28], "cost_before": 202040, "cost": 201680, "best": 201680}
+{"step": 35, "t": 1797639887.3600025, "why": "resequence family 0 mid block", "remove": [81, 71, 78, 53, 45, 74], "cost_before": 201680, "cost": 201880, "best": 201680}
+{"step": 36, "t": 1797639890.5907762, "why": "resequence family 0", "remove": [71, 81, 84, 20, 28, 7, 78, 45], "cost_before": 201880, "cost": 201970, "best": 201680}
+{"step": 37, "t": 1797639894.2702157, "why": "drop 18, resequence", "remove": [18, 81, 71, 78, 20, 84], "cost_before": 201970, "cost": 201640, "best": 201640}
+{"step": 38, "t": 1797639899.652419, "why": "resequence the later part of family 0 block", "remove": [81, 53, 74, 45, 65, 33, 57, 38], "cost_before": 201640, "cost": 202110, "best": 201640}
+{"step": 39, "t": 1797639902.9880493, "why": "drop 18 and move big family 0 jobs", "remove": [18, 81, 74, 53, 71, 78], "cost_before": 202110, "cost": 202240, "best": 201640}
+{"step": 40, "t": 1797639908.0840614, "why": "drop 18, resequence family 0", "remove": [18, 81, 71, 78, 20, 84, 74, 28], "cost_before": 202240, "cost": 202470, "best": 201640}
+{"step": 41, "t": 1797639911.6711516, "why": "reject 18 alone", "remove": [18], "cost_before": 202470, "cost": 202210, "best": 201640}
+{"step": 42, "t": 1797639916.501055, "why": "resequence family 0 block", "remove": [81, 71, 78, 84, 44, 74, 53], "cost_before": 202210, "cost": 202020, "best": 201640}
+{"step": 43, "t": 1797639920.4736829, "why": "resequence family 0 block", "remove": [84, 81, 71, 7, 20, 30, 28, 33], "cost_before": 202020, "cost": 201640, "best": 201640}
+{"step": 44, "t": 1797639923.5372334, "why": "resequence family 0 block", "remove": [81, 71, 84, 78, 74, 44, 40, 41], "cost_before": 201640, "cost": 201720, "best": 201640}
+{"step": 45, "t": 1797639927.1627576, "why": "resequence family 2 block", "remove": [39, 68, 15, 24, 72, 76, 37, 63], "cost_before": 201720, "cost": 201720, "best": 201640}
+{"step": 46, "t": 1797639931.2511344, "why": "resequence head of family 0 block", "remove": [71, 81, 84, 78, 50, 40, 41, 20], "cost_before": 201720, "cost": 202050, "best": 201640}
+{"step": 47, "t": 1797639935.261119, "why": "drop 18, resequence", "remove": [18, 81, 71, 78, 84, 20, 28, 7], "cost_before": 202050, "cost": 201710, "best": 201640}
+{"step": 48, "t": 1797639938.7704637, "why": "resequence family 0", "remove": [81, 84, 78, 71, 44, 28, 40, 50], "cost_before": 201710, "cost": 201710, "best": 201640}
+{"step": 49, "t": 1797639945.9564075, "why": "move large family 0 jobs later", "remove": [84, 81, 74, 53, 65, 45, 57, 38], "cost_before": 201710, "cost": 202090, "best": 201640}
+{"step": 50, "t": 1797639949.3478887, "why": "drop 18, resequence", "remove": [18, 81, 71, 78, 84, 44, 20, 7], "cost_before": 202090, "cost": 201980, "best": 201640}
+{"step": 51, "t": 1797639952.4251287, "why": "reject 18, move 81", "remove": [18, 81], "cost_before": 201980, "cost": 201730, "best": 201640}
+{"step": 52, "t": 1797639956.9244623, "why": "resequence family 0 head", "remove": [71, 78, 84, 40, 41, 50], "cost_before": 201730, "cost": 201720, "best": 201640}
+{"step": 53, "t": 1797639961.8521695, "why": "move big late family 0 jobs", "remove": [81, 84, 71, 78], "cost_before": 201720, "cost": 201980, "best": 201640}
+{"step": 54, "t": 1797639962.0145838, "why": "move big late family 0 jobs", "remove": [81, 84, 71, 78, 74], "cost_before": 201980, "cost": 202060, "best": 201640}
+{"step": 55, "t": 1797639966.5999858, "why": "reject 18", "remove": [18], "cost_before": 202060, "cost": 201810, "best": 201640}
+{"step": 56, "t": 1797639970.9918728, "why": "retry placing tail family 2 pair", "remove": [80, 89, 35, 38, 33], "cost_before": 201810, "cost": 201770, "best": 201640}
+{"step": 57, "t": 1797639974.6741986, "why": "resequence late family 0 jobs", "remove": [81, 71, 78, 84, 7, 20, 44, 28], "cost_before": 201770, "cost": 201980, "best": 201640}
+{"step": 58, "t": 1797639978.1154625, "why": "drop 18, resequence", "remove": [18, 71, 78, 44, 50, 40], "cost_before": 201980, "cost": 201750, "best": 201640}
+{"step": 59, "t": 1797639982.909919, "why": "reseat family 1 tail", "remove": [82, 86, 85, 88, 83, 79, 73, 75], "cost_before": 201750, "cost": 201750, "best": 201640}
+{"step": 60, "t": 1797639986.9177716, "why": "resequence family 0 head", "remove": [84, 81, 71, 78, 41, 40, 50, 44], "cost_before": 201750, "cost": 202170, "best": 201640}
+{"step": 61, "t": 1797639990.3893116, "why": "drop 18, resequence", "remove": [18, 81, 71, 78, 84, 20, 28, 7], "cost_before": 202170, "cost": 201750, "best": 201640}
+{"step": 62, "t": 1797639996.0750983, "why": "move three big late jobs", "remove": [81, 78, 71], "cost_before": 201750, "cost": 201760, "best": 201640}
+{"step": 63, "t": 1797639996.2418828, "why": "move late family 0 jobs", "remove": [81, 84, 40, 41], "cost_before": 201760, "cost": 201780, "best": 201640}
+{"step": 64, "t": 1797640001.3694596, "why": "resequence", "remove": [71, 78, 50, 44, 20, 7], "cost_before": 201780, "cost": 201820, "best": 201640}
+{"step": 65, "t": 1797640008.9145792, "why": "move three big late jobs", "remove": [81, 71, 78], "cost_before": 201820, "cost": 201980, "best": 201640}
+{"step": 66, "t": 1797640009.0701606, "why": "resequence", "remove": [84, 44, 20, 7, 28], "cost_before": 201980, "cost": 201960, "best": 201640}
+{"step": 67, "t": 1797640015.514839, "why": "reject 18", "remove": [18], "cost_before": 201960, "cost": 201710, "best": 201640}
+{"step": 68, "t": 1797640018.9935853, "why": "resequence", "remove": [81, 84, 71, 78, 20, 7], "cost_before": 201710, "cost": 201700, "best": 201640}
+{"step": 69, "t": 1797640022.579438, "why": "resequence", "remove": [81, 71, 78, 84, 44, 20, 7, 40], "cost_before": 201700, "cost": 202120, "best": 201640}
+{"step": 70, "t": 1797640025.2997637, "why": "drop 18, resequence", "remove": [18, 81, 71, 78, 84], "cost_before": 202120, "cost": 201940, "best": 201640}
+{"step": 71, "t": 1797640028.21528, "why": "reject 18", "remove": [18], "cost_before": 201940, "cost": 201690, "best": 201640}
+{"step": 72, "t": 1797640032.208122, "why": "test moving early family 0 jobs", "remove": [13, 17], "cost_before": 201690, "cost": 201690, "best": 201640}
+{"step": 73, "t": 1797640035.5560637, "why": "resequence", "remove": [81, 78, 84, 7, 20], "cost_before": 201690, "cost": 201700, "best": 201640}
+{"step": 74, "t": 1797640038.2319407, "why": "move two big late jobs", "remove": [81, 71], "cost_before": 201700, "cost": 201760, "best": 201640}
+{"step": 75, "t": 1797640042.1429622, "why": "resequence three big jobs", "remove": [71, 78, 84], "cost_before": 201760, "cost": 201750, "best": 201640}
+{"step": 76, "t": 1797640046.3115208, "why": "reseat first family 1 jobs", "remove": [11, 22, 23, 19, 21], "cost_before": 201750, "cost": 201750, "best": 201640}
+{"step": 77, "t": 1797640049.9451606, "why": "resequence", "remove": [81, 84, 78, 71, 20], "cost_before": 201750, "cost": 201770, "best": 201640}
+{"step": 78, "t": 1797640053.9568255, "why": "resequence", "remove": [71, 78, 7, 44], "cost_before": 201770, "cost": 201800, "best": 201640}
+{"step": 79, "t": 1797640057.9801612, "why": "resequence", "remove": [81, 78, 84, 20, 7, 44, 28], "cost_before": 201800, "cost": 201960, "best": 201640}
+{"step": 80, "t": 1797640060.8233294, "why": "reject 18", "remove": [18], "cost_before": 201960, "cost": 201710, "best": 201640}
+{"step": 81, "t": 1797640064.4746237, "why": "resequence", "remove": [81, 71, 78, 84, 20, 28, 7, 44], "cost_before": 201710, "cost": 201990, "best": 201640}
+{"step": 82, "t": 1797640068.9753773, "why": "resequence", "remove": [74, 78, 20, 7], "cost_before": 201990, "cost": 201770, "best": 201640}
+{"step": 83, "t": 1797640072.426089, "why": "resequence", "remove": [28, 78, 74], "cost_before": 201770, "cost": 201700, "best": 201640}
+{"step": 84, "t": 1797640076.9725425, "why": "move big late jobs", "remove": [81, 78], "cost_before": 201700, "cost": 201700, "best": 201640}
+{"step": 85, "t": 1797640079.909384, "why": "resequence", "remove": [71, 84, 44], "cost_before": 201700, "cost": 201700, "best": 201640}
+{"step": 86, "t": 1797640083.4577684, "why": "resequence", "remove": [81, 84, 20, 7, 44], "cost_before": 201700, "cost": 201680, "best": 201640}
+{"step": 87, "t": 1797640087.7844565, "why": "resequence", "remove": [78, 71, 40], "cost_before": 201680, "cost": 201700, "best": 201640}
+{"step": 88, "t": 1797640090.85569, "why": "resequence", "remove": [81, 44, 78, 84], "cost_before": 201700, "cost": 201680, "best": 201640}
+{"step": 89, "t": 1797640094.583402, "why": "resequence", "remove": [78, 84, 20, 7], "cost_before": 201680, "cost": 201700, "best": 201640}
+{"step": 90, "t": 1797640097.4374592, "why": "resequence", "remove": [81, 71, 40], "cost_before": 201700, "cost": 201700, "best": 201640}
+{"step": 91, "t": 1797640100.4200313, "why": "resequence", "remove": [81, 84], "cost_before": 201700, "cost": 201700, "best": 201640}
+{"step": 92, "t": 1797640103.5323126, "why": "resequence", "remove": [71, 78, 28, 74], "cost_before": 201700, "cost": 202130, "best": 201640}
+{"step": 93, "t": 1797640107.5635495, "why": "drop 18, resequence", "remove": [18, 71, 78, 84], "cost_before": 202130, "cost": 202160, "best": 201640}
+{"step": 94, "t": 1797640110.617403, "why": "drop 18 and move 71", "remove": [18, 71], "cost_before": 202160, "cost": 201910, "best": 201640}
+{"step": 95, "t": 1797640113.5036752, "why": "resequence", "remove": [71, 84, 78, 81], "cost_before": 201910, "cost": 201800, "best": 201640}
+{"step": 96, "t": 1797640116.4183633, "why": "resequence", "remove": [84, 7, 20, 44], "cost_before": 201800, "cost": 201750, "best": 201640}
+{"step": 97, "t": 1797640119.7702036, "why": "resequence", "remove": [81, 78, 71], "cost_before": 201750, "cost": 201780, "best": 201640}
+{"step": 98, "t": 1797640140.9826562, "why": "resequence", "remove": [81, 84, 71, 78], "cost_before": 201780, "cost": 201780, "best": 201640}
+{"step": 99, "t": 1797640142.9558887, "why": "resequence", "remove": [84, 78, 40], "cost_before": 201780, "cost": 202040, "best": 201640}
+{"step": 100, "t": 1797640145.1319401, "why": "reject 18", "remove": [18], "cost_before": 202040, "cost": 201790, "best": 201640}

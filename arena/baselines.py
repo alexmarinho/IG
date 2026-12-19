@@ -11,6 +11,8 @@ For each guided instance this writes, per destruction size d, the best cost
 after every iteration for every replicate, summarised as quantiles::
 
     python3 arena/baselines.py --out arena/results/guided-random.json
+    python3 arena/baselines.py --out arena/results/guided-random-100.json \
+        --iters 100 --instances NCOS_41 STC_NCOS_41a
 """
 from __future__ import annotations
 
@@ -74,9 +76,11 @@ def main() -> None:
     ap.add_argument("--iters", type=int, default=25)
     ap.add_argument("--reps", type=int, default=400)
     ap.add_argument("--d", type=int, nargs="+", default=[2, 3, 4, 6, 8])
+    ap.add_argument("--instances", nargs="+", choices=sorted(GUIDED), default=list(GUIDED))
     a = ap.parse_args()
     res = {}
-    for name, path in GUIDED.items():
+    for name in a.instances:
+        path = GUIDED[name]
         inst = Instance.parse(ROOT / path)
         res[name] = {"seed": a.seed, "iters": a.iters, "reps": a.reps, "by_d": {}}
         for d in a.d:

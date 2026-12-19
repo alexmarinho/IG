@@ -1,0 +1,100 @@
+{"step": 1, "t": 1797640349.8749924, "why": "big-p fam0 jobs in middle block push 50+ late jobs; try moving them to the tail", "remove": [81, 78, 74], "cost_before": 222010, "cost": 221040, "best": 221040}
+{"step": 2, "t": 1797641091.5707994, "why": "start fam2 block earlier: move 17,77 out of the pre-setup block and re-sequence late-released fam2 jobs to the end of 2a", "remove": [17, 77, 43, 68, 10, 87, 60, 25], "cost_before": 221040, "cost": 221040, "best": 221040}
+{"step": 3, "t": 1797641311.0310113, "why": "free the fam2 block to start at 64: take out pre-setup fam0 jobs and late-released fam2 jobs so they get re-placed by release", "remove": [17, 77, 43, 87, 68, 10, 25], "cost_before": 221040, "cost": 212730, "best": 212730}
+{"step": 4, "t": 1797641341.224425, "why": "pull small fam0 tail jobs into the mid fam0 block where they are on time; fix 41, 9 and 11 positions", "remove": [20, 35, 30, 38, 65, 41, 9, 11], "cost_before": 212730, "cost": 203570, "best": 203570}
+{"step": 5, "t": 1797641394.213786, "why": "very late small fam1 jobs cost more than rejection; move short fam1 jobs toward the front of the fam1 block", "remove": [6, 8, 14, 16, 22, 21, 23, 36], "cost_before": 203570, "cost": 199180, "best": 199180}
+{"step": 6, "t": 1797641496.1742759, "why": "fill the idle gap at the start of the fam2 block with early-released jobs, push 25 to the second fam2 block; SPT-fix fam1 6/7-unit jobs stuck behind 8-10 unit jobs", "remove": [24, 4, 72, 25, 56, 58, 62, 64], "cost_before": 199180, "cost": 198050, "best": 198050}
+{"step": 7, "t": 1797641546.3564715, "why": "25 waits for release and forces idle; move to second fam2 block; reorder that block; try absorbing the 2-job fam0 tail into the mid fam0 block", "remove": [25, 81, 84, 9, 10, 32, 31, 11], "cost_before": 198050, "cost": 194470, "best": 194470}
+{"step": 8, "t": 1797641610.3638613, "why": "SPT fixes inside the fam1 block, EDD fixes inside fam0 mid block, move on-time 80 behind late fam2 jobs, 18 near reject threshold", "remove": [61, 66, 59, 73, 44, 7, 80, 18], "cost_before": 194470, "cost": 193790, "best": 193790}
+{"step": 9, "t": 1797641763.6141472, "why": "fine-tune: small jobs that are slightly late or block late jobs; test 87 moving to second fam2 block", "remove": [11, 20, 28, 13, 32, 31, 36, 87], "cost_before": 193790, "cost": 193620, "best": 193620}
+{"step": 10, "t": 1797641880.0609882, "why": "dissolve the second fam2 block so early-released 63/25/54 can join the end of the first fam2 block", "remove": [31, 32, 25, 63, 54, 80, 89], "cost_before": 193620, "cost": 193620, "best": 193620}
+{"step": 11, "t": 1797641956.8693545, "why": "temporarily open idle in mid fam0 block so 63 and 25 can attach to end of first fam2 block where they are on time", "remove": [63, 25, 13, 40, 71, 81, 77, 50], "cost_before": 193620, "cost": 192820, "best": 192820}
+{"step": 12, "t": 1797642034.9366903, "why": "87 has slack and delays ~50 late jobs; better at end of second fam2 block; small EDD fixes", "remove": [87, 20, 81, 11, 36], "cost_before": 192820, "cost": 192740, "best": 192740}
+{"step": 13, "t": 1797642052.5487027, "why": "87 alone should now prefer the end of the second fam2 block; 18 sits at the reject threshold", "remove": [87, 18], "cost_before": 192740, "cost": 192720, "best": 192720}
+{"step": 14, "t": 1797642077.4753823, "why": "test whether 87 alone moves to the end of the second fam2 block", "remove": [87], "cost_before": 192720, "cost": 192720, "best": 192720}
+{"step": 15, "t": 1797642135.6491082, "why": "hopeless 81 should go after the urgent fam0 cluster; 50 after 41 so 78/41 are on time", "remove": [81, 50], "cost_before": 192720, "cost": 192650, "best": 192650}
+{"step": 16, "t": 1797642184.6580303, "why": "re-sequence the urgent part of the mid fam0 block", "remove": [13, 17, 40, 71, 77, 78, 41, 84], "cost_before": 192650, "cost": 192760, "best": 192650}
+{"step": 17, "t": 1797642191.996944, "why": "restore EDD order 78,41,50 with hopeless 81 after them", "remove": [81, 50, 41, 78], "cost_before": 192760, "cost": 192700, "best": 192650}
+{"step": 18, "t": 1797642219.8092825, "why": "restore better 0b cluster order 78,41,50,81", "remove": [81, 41, 78], "cost_before": 192700, "cost": 192650, "best": 192650}
+{"step": 19, "t": 1797642430.0210521, "why": "move 36 before 47, reject marginal 18, put 80 before 89", "remove": [36, 18, 80], "cost_before": 192650, "cost": 192640, "best": 192640}
+{"step": 20, "t": 1797642451.0051255, "why": "reject marginal 18 and move 36 before 47", "remove": [18, 36], "cost_before": 192640, "cost": 192590, "best": 192590}
+{"step": 21, "t": 1797642708.2429173, "why": "check marginal p2 job 19 keep vs reject", "remove": [19], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 22, "t": 1797642722.9428413, "why": "re-check order of the two p10 late jobs in 0b", "remove": [81, 84], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 23, "t": 1797642739.6404555, "why": "test swapping the two p2 jobs at the head of 0b", "remove": [13, 17], "cost_before": 192590, "cost": 192610, "best": 192590}
+{"step": 24, "t": 1797642744.6304302, "why": "reject marginal 18 again", "remove": [18], "cost_before": 192610, "cost": 192590, "best": 192590}
+{"step": 25, "t": 1797642789.5726223, "why": "neutral reinsertion check of last p10 job", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 26, "t": 1797642808.5385504, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 27, "t": 1797642814.3011737, "why": "neutral tie reinsertion in p8 group", "remove": [67], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 28, "t": 1797642837.2615924, "why": "neutral tie reinsertion in p6 group", "remove": [46], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 29, "t": 1797642845.851728, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 30, "t": 1797642849.675748, "why": "neutral tie reinsertion in p7 group", "remove": [62], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 31, "t": 1797642853.7241657, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 32, "t": 1797642864.6333098, "why": "neutral tie reinsertion in p8 group", "remove": [70], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 33, "t": 1797642868.005179, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 34, "t": 1797642873.5681436, "why": "neutral tie reinsertion in p8 group", "remove": [69], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 35, "t": 1797642876.5905821, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 36, "t": 1797642880.9120579, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 37, "t": 1797642884.099982, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 38, "t": 1797642886.7275999, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 39, "t": 1797642889.2727773, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 40, "t": 1797642892.0400684, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 41, "t": 1797642894.9447007, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 42, "t": 1797642897.5438223, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 43, "t": 1797642902.352188, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 44, "t": 1797642904.9263618, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 45, "t": 1797642907.9630632, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 46, "t": 1797642910.693927, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 47, "t": 1797642913.7029872, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 48, "t": 1797642916.209964, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 49, "t": 1797642918.83231, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 50, "t": 1797642921.4534597, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 51, "t": 1797642924.068627, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 52, "t": 1797642926.6805377, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 53, "t": 1797642929.1872876, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 54, "t": 1797642932.9542446, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 55, "t": 1797642935.5677407, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 56, "t": 1797642940.1878095, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 57, "t": 1797642942.6602063, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 58, "t": 1797642945.4069476, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 59, "t": 1797642948.2642984, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 60, "t": 1797642950.858855, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 61, "t": 1797642953.5670085, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 62, "t": 1797642956.1021714, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 63, "t": 1797642958.9642508, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 64, "t": 1797642961.666736, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 65, "t": 1797642964.3183997, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 66, "t": 1797642967.3432412, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 67, "t": 1797642970.1513076, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 68, "t": 1797642972.9651563, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 69, "t": 1797642975.796435, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 70, "t": 1797642978.4112425, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 71, "t": 1797642981.076868, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 72, "t": 1797642983.722478, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 73, "t": 1797642987.9222424, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 74, "t": 1797642990.655874, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 75, "t": 1797642993.5834143, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 76, "t": 1797642996.2512972, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 77, "t": 1797642999.078462, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 78, "t": 1797643001.796456, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 79, "t": 1797643004.3598008, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 80, "t": 1797643007.3772383, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 81, "t": 1797643010.3624914, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 82, "t": 1797643013.4563315, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 83, "t": 1797643016.5158377, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 84, "t": 1797643019.5966175, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 85, "t": 1797643022.5099838, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 86, "t": 1797643031.0438702, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 87, "t": 1797643033.7055495, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 88, "t": 1797643036.5632918, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 89, "t": 1797643040.2008665, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 90, "t": 1797643042.7541146, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 91, "t": 1797643045.4411285, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 92, "t": 1797643048.296011, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 93, "t": 1797643051.1099281, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 94, "t": 1797643053.7193692, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 95, "t": 1797643056.4926112, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 96, "t": 1797643059.3504632, "why": "neutral tie reinsertion in p10 group", "remove": [86], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 97, "t": 1797643062.1421113, "why": "neutral tie reinsertion in p10 group", "remove": [82], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 98, "t": 1797643064.9800878, "why": "neutral tie reinsertion in p10 group", "remove": [88], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 99, "t": 1797643067.970337, "why": "neutral tie reinsertion in p10 group", "remove": [85], "cost_before": 192590, "cost": 192590, "best": 192590}
+{"step": 100, "t": 1797643070.5546134, "why": "neutral tie reinsertion in p10 group", "remove": [83], "cost_before": 192590, "cost": 192590, "best": 192590}

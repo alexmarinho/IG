@@ -1,0 +1,9 @@
+{
+ "mode": "direct",
+ "instance": "masclib/STC_NCOS_41a.csv",
+ "model": "opus",
+ "seed": 1,
+ "steps": 10,
+ "k": 8,
+ "created": 1797629766.2943082
+}

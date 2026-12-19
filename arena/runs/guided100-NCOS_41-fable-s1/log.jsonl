@@ -1,0 +1,100 @@
+{"step": 1, "t": 1797633193.9067984, "why": "late high weight-per-time jobs should move earlier", "remove": [21, 22, 34, 31, 53, 88, 61, 49], "cost_before": 238510, "cost": 225070, "best": 225070}
+{"step": 2, "t": 1797633201.9043736, "why": "very late jobs to earlier slots", "remove": [6, 7, 4, 60, 63, 62, 83, 84], "cost_before": 225070, "cost": 214230, "best": 214230}
+{"step": 3, "t": 1797633205.5016437, "why": "late high-ratio jobs earlier", "remove": [11, 22, 21, 31, 34, 75, 52, 44], "cost_before": 214230, "cost": 201760, "best": 201760}
+{"step": 4, "t": 1797633215.1933022, "why": "late jobs not yet repositioned", "remove": [29, 8, 30, 32, 9, 74, 55, 80], "cost_before": 201760, "cost": 195570, "best": 195570}
+{"step": 5, "t": 1797633218.887927, "why": "jobs with slack should move later", "remove": [66, 58, 38, 36, 23, 45, 89, 54], "cost_before": 195570, "cost": 175590, "best": 175590}
+{"step": 6, "t": 1797633226.5798953, "why": "swap early slack jobs with late early-due jobs", "remove": [87, 10, 51, 83, 84, 60, 36, 89], "cost_before": 175590, "cost": 174440, "best": 174440}
+{"step": 7, "t": 1797633237.9447057, "why": "reorder the tail by weight/processing ratio", "remove": [82, 50, 59, 83, 89, 81, 40, 48], "cost_before": 174440, "cost": 170830, "best": 170830}
+{"step": 8, "t": 1797633242.1407144, "why": "tail jobs with higher ratio than those ahead", "remove": [83, 48, 81], "cost_before": 170830, "cost": 170830, "best": 170830}
+{"step": 9, "t": 1797633249.7034347, "why": "low-ratio late jobs should go behind 83/48/81", "remove": [82, 50, 59], "cost_before": 170830, "cost": 170070, "best": 170070}
+{"step": 10, "t": 1797633256.5912259, "why": "slack and low-ratio jobs behind higher-ratio late ones", "remove": [36, 38, 64, 33, 35, 11], "cost_before": 170070, "cost": 169570, "best": 169570}
+{"step": 11, "t": 1797633278.3514175, "why": "use idle time before t=23 with early-released jobs", "remove": [12, 70, 37, 15], "cost_before": 169570, "cost": 165370, "best": 165370}
+{"step": 12, "t": 1797633296.5338838, "why": "fill idle gaps at start, before 110 and before 217", "remove": [12, 70, 83, 73], "cost_before": 165370, "cost": 155610, "best": 155610}
+{"step": 13, "t": 1797633306.7341447, "why": "early-released jobs to fill idle gaps before t=43", "remove": [24, 16, 18, 47], "cost_before": 155610, "cost": 152390, "best": 152390}
+{"step": 14, "t": 1797633320.4315538, "why": "fill idle 11-22 with jobs released by then", "remove": [12, 37, 15], "cost_before": 152390, "cost": 152390, "best": 152390}
+{"step": 15, "t": 1797633339.897803, "why": "70 to the idle start, 81 into the freed early capacity", "remove": [70, 81], "cost_before": 152390, "cost": 145260, "best": 145260}
+{"step": 16, "t": 1797633362.542631, "why": "re-place the most costly mid-schedule late jobs", "remove": [44, 74, 55, 62, 89, 40], "cost_before": 145260, "cost": 143020, "best": 143020}
+{"step": 17, "t": 1797633382.9503613, "why": "reorder slack job 60 behind late 43/73; re-place 88/63", "remove": [60, 43, 73, 88, 63], "cost_before": 143020, "cost": 143680, "best": 143020}
+{"step": 18, "t": 1797633386.5749242, "why": "88 sits too early with slack; 60 late", "remove": [88, 60], "cost_before": 143680, "cost": 142260, "best": 142260}
+{"step": 19, "t": 1797633397.6817656, "why": "18 can absorb the idle unit at 42-43", "remove": [18], "cost_before": 142260, "cost": 140780, "best": 140780}
+{"step": 20, "t": 1797633410.707492, "why": "tail WSPT: these beat 82 and 50 on weight/time", "remove": [35, 33, 64], "cost_before": 140780, "cost": 140240, "best": 140240}
+{"step": 21, "t": 1797633427.9530573, "why": "low-ratio jobs in the tight middle may be cheaper later", "remove": [56, 45, 69, 40, 20, 36, 38], "cost_before": 140240, "cost": 140250, "best": 140240}
+{"step": 22, "t": 1797633432.3984995, "why": "36/38 slightly late behind low-weight jobs", "remove": [36, 38], "cost_before": 140250, "cost": 139770, "best": 139770}
+{"step": 23, "t": 1797633447.4086037, "why": "rebuild the late block around 320-380", "remove": [62, 74, 56, 40, 80, 55, 20, 89], "cost_before": 139770, "cost": 138980, "best": 138980}
+{"step": 24, "t": 1797633452.2678418, "why": "rebuild late block 288-390 again with different members", "remove": [40, 74, 62, 55, 45, 54, 20, 57], "cost_before": 138980, "cost": 140410, "best": 138980}
+{"step": 25, "t": 1797633457.3434453, "why": "repair: 74 too late, 58 pushed late", "remove": [74, 58, 54], "cost_before": 140410, "cost": 141240, "best": 138980}
+{"step": 26, "t": 1797633463.9573557, "why": "58 late behind low-ratio jobs; 20 blocks tight heavy jobs", "remove": [58, 20], "cost_before": 141240, "cost": 139560, "best": 138980}
+{"step": 27, "t": 1797633468.7232215, "why": "re-place 57 (pushes tight heavy jobs) and late 54", "remove": [57, 54], "cost_before": 139560, "cost": 138820, "best": 138820}
+{"step": 28, "t": 1797633472.2466702, "why": "re-place late 62 and 45 individually", "remove": [62, 45], "cost_before": 138820, "cost": 138740, "best": 138740}
+{"step": 29, "t": 1797633511.4107504, "why": "reorder low-ratio late jobs around 340-373", "remove": [40, 57, 20, 56], "cost_before": 138740, "cost": 138660, "best": 138660}
+{"step": 30, "t": 1797633514.948252, "why": "rebuild tail segment 373-409", "remove": [89, 58, 35, 33, 11, 48, 64], "cost_before": 138660, "cost": 138720, "best": 138660}
+{"step": 31, "t": 1797633526.6107461, "why": "79 has slack and sits before late 73; re-place 89", "remove": [79, 89], "cost_before": 138720, "cost": 138180, "best": 138180}
+{"step": 32, "t": 1797633548.4497383, "why": "slack jobs ahead of slightly late ones", "remove": [19, 10], "cost_before": 138180, "cost": 138030, "best": 138030}
+{"step": 33, "t": 1797633561.6144924, "why": "80 could follow 34/22/23 which are slightly late", "remove": [80], "cost_before": 138030, "cost": 137820, "best": 137820}
+{"step": 34, "t": 1797633569.3269377, "why": "sweep of never-moved jobs, far apart", "remove": [86, 53, 31, 23, 84], "cost_before": 137820, "cost": 139910, "best": 137820}
+{"step": 35, "t": 1797633573.8855085, "why": "23 has huge slack and delays the tight middle by 2", "remove": [23], "cost_before": 139910, "cost": 137910, "best": 137820}
+{"step": 36, "t": 1797633582.033611, "why": "unit slack jobs ahead of late 69/71; 31 back behind 62", "remove": [5, 3, 4, 31], "cost_before": 137910, "cost": 137680, "best": 137680}
+{"step": 37, "t": 1797633604.0838964, "why": "sweep: slack job 27 before late 69; untested 53 and 34", "remove": [27, 53, 34], "cost_before": 137680, "cost": 138070, "best": 137680}
+{"step": 38, "t": 1797633611.3305, "why": "34 ended late behind lighter jobs", "remove": [34], "cost_before": 138070, "cost": 137620, "best": 137620}
+{"step": 39, "t": 1797633630.5307894, "why": "45 (w3) should sit behind heavier late 62/55/74", "remove": [45], "cost_before": 137620, "cost": 137430, "best": 137430}
+{"step": 40, "t": 1797633647.32169, "why": "use new slack of 75/10/9 and 21 to pull 62 and 55 earlier", "remove": [62, 55], "cost_before": 137430, "cost": 137300, "best": 137300}
+{"step": 41, "t": 1797633656.6134815, "why": "9 before 10 keeps both on time; re-test 74 and 20", "remove": [9, 74, 20], "cost_before": 137300, "cost": 137220, "best": 137220}
+{"step": 42, "t": 1797633707.147166, "why": "equal-length swap: heavier late 62 into 60 slot, 60 later", "remove": [60, 62], "cost_before": 137220, "cost": 137220, "best": 137220}
+{"step": 43, "t": 1797633724.8736415, "why": "retry the 60/62 swap (insertion order is random)", "remove": [60, 62], "cost_before": 137220, "cost": 136690, "best": 136690}
+{"step": 44, "t": 1797633771.8500633, "why": "re-optimise 62 now that 60 has moved out", "remove": [62], "cost_before": 136690, "cost": 136690, "best": 136690}
+{"step": 45, "t": 1797633801.4545152, "why": "single re-insertion tests after the 60/62 change", "remove": [20, 89], "cost_before": 136690, "cost": 136660, "best": 136660}
+{"step": 46, "t": 1797633805.1391833, "why": "single re-insertion tests of distant late jobs", "remove": [63, 57, 40, 33], "cost_before": 136660, "cost": 136900, "best": 136660}
+{"step": 47, "t": 1797633817.585684, "why": "slack jobs ahead of late 73 can go behind it", "remove": [4, 2, 25], "cost_before": 136900, "cost": 136600, "best": 136600}
+{"step": 48, "t": 1797633854.9185917, "why": "unit slack jobs ahead of late 40; re-test 57", "remove": [3, 5, 57], "cost_before": 136600, "cost": 136560, "best": 136560}
+{"step": 49, "t": 1797633931.0163717, "why": "kick low-ratio 84 to the tail so 63/60 can return on time", "remove": [84, 63, 60], "cost_before": 136560, "cost": 135550, "best": 135550}
+{"step": 50, "t": 1797633963.818409, "why": "re-optimise the kicked job 84 in the tail", "remove": [84], "cost_before": 135550, "cost": 135550, "best": 135550}
+{"step": 51, "t": 1797633999.3260446, "why": "20 now delays slightly-late 10 and 32; re-test 23", "remove": [20, 23], "cost_before": 135550, "cost": 135390, "best": 135390}
+{"step": 52, "t": 1797634037.2312381, "why": "56 and the due-355 jobs should precede lower-ratio 84", "remove": [84, 56], "cost_before": 135390, "cost": 135260, "best": 135260}
+{"step": 53, "t": 1797634090.2874484, "why": "29 (w4) could yield to heavier 53/54/30", "remove": [29], "cost_before": 135260, "cost": 135200, "best": 135200}
+{"step": 54, "t": 1797634101.6382103, "why": "55 (w5) should follow heavier 75 and 9", "remove": [55], "cost_before": 135200, "cost": 135070, "best": 135070}
+{"step": 55, "t": 1797634187.3144252, "why": "single re-insertion tests after recent changes", "remove": [30, 57, 89], "cost_before": 135070, "cost": 135620, "best": 135070}
+{"step": 56, "t": 1797634205.4356453, "why": "undo: 89 back behind 11 so 57 can return", "remove": [89], "cost_before": 135620, "cost": 135570, "best": 135070}
+{"step": 57, "t": 1797634214.7969756, "why": "57 back ahead of the lower-ratio tail jobs", "remove": [57], "cost_before": 135570, "cost": 135370, "best": 135070}
+{"step": 58, "t": 1797634220.5123115, "why": "11 (w9) is late behind lighter 89/35", "remove": [11], "cost_before": 135370, "cost": 135060, "best": 135060}
+{"step": 59, "t": 1797634297.175749, "why": "80 ahead of 23 which has slack", "remove": [80], "cost_before": 135060, "cost": 135040, "best": 135040}
+{"step": 60, "t": 1797634392.059948, "why": "exploratory: let boundary and tail jobs trade places", "remove": [62, 48, 74, 20], "cost_before": 135040, "cost": 135560, "best": 135040}
+{"step": 61, "t": 1797634399.3312604, "why": "repair: both sit too early for their weight", "remove": [48, 20], "cost_before": 135560, "cost": 135040, "best": 135040}
+{"step": 62, "t": 1797634418.0344114, "why": "exploratory: low-ratio zone jobs versus early-due tail jobs", "remove": [60, 49, 48, 84], "cost_before": 135040, "cost": 138470, "best": 135040}
+{"step": 63, "t": 1797634426.7789707, "why": "repair: 49 belongs in the on-time zone, 48 in the tail", "remove": [49, 48], "cost_before": 138470, "cost": 138470, "best": 135040}
+{"step": 64, "t": 1797634430.430431, "why": "repair step 1: 48 out of the on-time zone", "remove": [48], "cost_before": 138470, "cost": 138470, "best": 135040}
+{"step": 65, "t": 1797634435.1224506, "why": "repair retry: needs 49 re-inserted before 48", "remove": [49, 48], "cost_before": 138470, "cost": 138470, "best": 135040}
+{"step": 66, "t": 1797634440.731161, "why": "repair retry: needs 49 re-inserted before 48", "remove": [48, 49], "cost_before": 138470, "cost": 135040, "best": 135040}
+{"step": 67, "t": 1797634488.7098818, "why": "28 has slack to sit near its due date; units 5/3 fill the gap before 69 release", "remove": [28, 5, 3], "cost_before": 135040, "cost": 135040, "best": 135040}
+{"step": 68, "t": 1797634493.9230158, "why": "retry: 28 near its due date, units 5/3 into the gap before 69", "remove": [28, 5, 3], "cost_before": 135040, "cost": 135090, "best": 135040}
+{"step": 69, "t": 1797634507.4967763, "why": "28 to the end of the on-time zone, 5 into the unit gap before 69", "remove": [28, 5], "cost_before": 135090, "cost": 134960, "best": 134960}
+{"step": 70, "t": 1797634601.703312, "why": "re-test 63 after 28 moved next to it", "remove": [63], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 71, "t": 1797634636.5711145, "why": "probe: re-place 74/21/55 jointly", "remove": [74, 21, 55], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 72, "t": 1797634668.430155, "why": "probe tail pair order", "remove": [56, 57], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 73, "t": 1797634674.5955198, "why": "probe boundary pair", "remove": [62, 28], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 74, "t": 1797634685.7223084, "why": "lottery on mildly-late weighted jobs", "remove": [63, 29, 54, 30, 55], "cost_before": 134960, "cost": 136030, "best": 134960}
+{"step": 75, "t": 1797634702.9555488, "why": "repair: 55 should sit after 9", "remove": [55], "cost_before": 136030, "cost": 135260, "best": 134960}
+{"step": 76, "t": 1797634709.4767952, "why": "repair: 63 back to boundary", "remove": [63], "cost_before": 135260, "cost": 135020, "best": 134960}
+{"step": 77, "t": 1797634712.0698507, "why": "repair: 29 after 53", "remove": [29], "cost_before": 135020, "cost": 134960, "best": 134960}
+{"step": 78, "t": 1797634718.7191489, "why": "lottery on heavy tail jobs", "remove": [84, 48, 89], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 79, "t": 1797634782.6282816, "why": "lottery on mid-tail order", "remove": [74, 45, 56, 57, 20], "cost_before": 134960, "cost": 134990, "best": 134960}
+{"step": 80, "t": 1797634787.882047, "why": "repair: 20 back behind 57", "remove": [20], "cost_before": 134990, "cost": 134960, "best": 134960}
+{"step": 81, "t": 1797634791.8074832, "why": "lottery on low-weight tail order", "remove": [35, 33, 64, 82], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 82, "t": 1797634806.655409, "why": "lottery rebuilding the boundary block", "remove": [62, 28, 63, 53, 29, 54, 30, 55], "cost_before": 134960, "cost": 135690, "best": 134960}
+{"step": 83, "t": 1797634813.8935063, "why": "repair: 53 before 29, 55 after 9", "remove": [53, 55], "cost_before": 135690, "cost": 134960, "best": 134960}
+{"step": 84, "t": 1797634816.549585, "why": "lottery on low-weight zone jobs", "remove": [40, 49, 60, 44, 25], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 85, "t": 1797634849.3317914, "why": "lottery: try 84 into zone with 76 displaced", "remove": [76, 84, 40, 2, 4, 19], "cost_before": 134960, "cost": 135170, "best": 134960}
+{"step": 86, "t": 1797634853.6696455, "why": "repair: 40 back behind 71", "remove": [40], "cost_before": 135170, "cost": 134960, "best": 134960}
+{"step": 87, "t": 1797634857.0898433, "why": "lottery around 339-363", "remove": [80, 23, 57, 56, 20], "cost_before": 134960, "cost": 135020, "best": 134960}
+{"step": 88, "t": 1797634867.8536184, "why": "repair: 80 then 23 then 84", "remove": [84, 23], "cost_before": 135020, "cost": 134960, "best": 134960}
+{"step": 89, "t": 1797634871.9352357, "why": "lottery on unit-weight tail", "remove": [46, 59, 66, 65, 50, 47], "cost_before": 134960, "cost": 135080, "best": 134960}
+{"step": 90, "t": 1797634881.956127, "why": "repair: p7 unit-weight jobs to the end", "remove": [59, 65], "cost_before": 135080, "cost": 135060, "best": 134960}
+{"step": 91, "t": 1797634889.3787346, "why": "repair: 50 ahead of 65", "remove": [50], "cost_before": 135060, "cost": 134980, "best": 134960}
+{"step": 92, "t": 1797634898.5194347, "why": "repair: 47 after 50, 65 last", "remove": [65, 47], "cost_before": 134980, "cost": 134980, "best": 134960}
+{"step": 93, "t": 1797634901.6079104, "why": "retry: 47 after 50, 65 last", "remove": [65, 47], "cost_before": 134980, "cost": 134960, "best": 134960}
+{"step": 94, "t": 1797634908.3178961, "why": "single probe", "remove": [82], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 95, "t": 1797634908.4886603, "why": "single probe", "remove": [89], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 96, "t": 1797634908.6059883, "why": "single probe", "remove": [74], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 97, "t": 1797634915.5626128, "why": "single probe", "remove": [48], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 98, "t": 1797634915.6743426, "why": "single probe", "remove": [84], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 99, "t": 1797634915.7880883, "why": "single probe", "remove": [64], "cost_before": 134960, "cost": 134960, "best": 134960}
+{"step": 100, "t": 1797634915.9064436, "why": "single probe", "remove": [55], "cost_before": 134960, "cost": 134960, "best": 134960}

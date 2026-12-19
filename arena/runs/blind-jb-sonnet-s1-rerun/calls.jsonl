@@ -1,0 +1,12 @@
+{"t": 1797639571.6420605, "cmd": "brief", "ok": true, "note": ""}
+{"t": 1797639591.3107548, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797639619.9972818, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797639693.240614, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797639753.8515182, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797639830.4671671, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797639897.730776, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797639999.8653474, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797640012.1846266, "cmd": "submit", "ok": false, "note": "bad json: Expecting ':' delimiter: line 4 column 26 (char 536)"}
+{"t": 1797640017.5375597, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797640023.5734098, "cmd": "submit", "ok": true, "note": ""}
+{"t": 1797640026.7088668, "cmd": "submit", "ok": true, "note": ""}
