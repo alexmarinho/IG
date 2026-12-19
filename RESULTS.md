@@ -195,4 +195,6 @@ The [GPU/LLM instances](masclib-gpu/) had no published values — these are the 
 |---|---|---|---|
 | `GPU_CALM_40` | **378.5** | 3/3 | all 40 requests served locally — likely optimal |
 | `GPU_RUSH_60` | **1,077** | best of 3 (1,077–1,083) | burst traffic; several requests routed to the cloud |
-| `GPU_HEAVY_120` | **2,133.5** | best of 3 (2,133.5–2,194.7) | widest seed variance — the most open record The [LLM manifests](masclib-llm/) keep the best-knowns of the 44 original MaScLib instances valid under the LLM reading. Bring your own heuristic: entry points in [masclib-llm/README.md](masclib-llm/README.md#test-your-own-heuristics).
+| `GPU_HEAVY_120` | **2,133.5** | best of 3 (2,133.5–2,194.7) | widest seed variance — the most open record |
+
+The [LLM manifests](masclib-llm/) keep the best-knowns of the 44 original MaScLib instances valid under the LLM reading. Bring your own heuristic: entry points in [masclib-llm/README.md](masclib-llm/README.md#test-your-own-heuristics).
