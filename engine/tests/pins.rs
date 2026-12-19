@@ -41,7 +41,8 @@ const IG: IgConfig = IgConfig { d: 2, accept: Accept::Current, permute: true };
 /// iterations: construction cost and evaluations, then final best, total
 /// evaluations and live incumbent. Covers both acceptance rules, the adaptive
 /// destruction ramp, the no-swap configuration used on the 500-job set, and
-/// instances with and without setup families.
+/// instances with and without setup families. The last case is a published
+/// result: the iteration on which `STC_NCOS_41a` reaches its best-known value.
 #[test]
 fn the_engine_replays_exactly_from_a_seed() {
     struct Case {
@@ -112,6 +113,20 @@ fn the_engine_replays_exactly_from_a_seed() {
             iterations: 2000,
             built: (15_505, 2_082),
             end: (12_045, 1_357_476, 12_615, 53),
+        },
+        // RESULTS.md, "adaptive destruction": the 2015 acceptance rule for this
+        // instance (destroy the best solution) with the ramp reaches the
+        // best-known value, 18,579, on exactly this iteration.
+        Case {
+            instance: "masclib/STC_NCOS_41a.csv",
+            d: 2,
+            d_max: 60,
+            accept: Accept::Best,
+            permute: true,
+            seed: 10,
+            iterations: 3638,
+            built: (200_730, 4_135),
+            end: (185_790, 6_596_532, 185_790, 85),
         },
     ];
     for c in cases {

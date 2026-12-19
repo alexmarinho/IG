@@ -19,7 +19,7 @@ runtime dependencies that mirrors it exactly and keeps it honest.
 
 On the 44 MaScLib instances, under a uniform 45s × 3 seeds protocol, it matches
 or beats the published best-known value on 37. Documented adaptive runs raise
-that to 39, including two new best-knowns. Protocols, per-instance numbers and
+that to 40, including two new best-knowns. Protocols, per-instance numbers and
 the negative results are in [`RESULTS.md`](RESULTS.md).
 
 ## Run it
@@ -51,6 +51,27 @@ cd engine && cargo run --release -- solve ../masclib/NCOS_01.csv --seconds 3
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how the pieces fit together
 - An interactive explanation runs the same WebAssembly engine in a browser:
   <https://alexmarinho.github.io/IG/>
+
+## What the 2015 thesis contributed
+
+- **An Iterated Greedy for a machine that may refuse work.** Destruction sends
+  jobs to the rejected set, reconstruction brings back only the ones that pay,
+  and a swap step trades a rejected job for a scheduled one.
+- **A deadline that moves with the sequence.** Earlier work turned a job away
+  when lateness alone cost more than refusing it. The thesis counts setup,
+  processing and lateness together. Setup depends on the job that runs before,
+  so the break-even date changes as the schedule changes.
+- **Results on the published benchmark.** Of 44 instances, 36 matched the
+  best-known value and two improved on it.
+- **Two ideas left as future work, both confirmed here.** Destroy more while the
+  search stagnates and less once it moves again: this is now the adaptive ramp,
+  which closes `STC_NCOS_51`, `STC_NCOS_51a` and `STC_NCOS_41a` exactly. Stop
+  recalculating at the first idle gap: this is now the incremental evaluator
+  that makes the engine fast.
+
+The thesis itself is [`docs/monografia-2015.pdf`](docs/monografia-2015.pdf) (in
+Portuguese); the adaptive runs are in
+[`RESULTS.md`](RESULTS.md#closing-the-long-standing-stagnation-cases--adaptive-destruction).
 
 ## Metaheuristics meet LLMs
 

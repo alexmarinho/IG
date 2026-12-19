@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img"
-     aria-label="Iterated Greedy — single-machine scheduling. 39 of 44 best-knowns matched or beaten.">
+     aria-label="Iterated Greedy — single-machine scheduling. 40 of 44 best-knowns matched or beaten.">
   <defs>
     <!-- faint blueprint grid, the project's background language -->
     <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -48,7 +48,7 @@
   <g transform="translate(80 508)">
     <rect x="0" y="0" width="310" height="74" rx="9" fill="#fbf8f1" stroke="#e2d9c8"/>
     <text x="20" y="30" font-family="Menlo, monospace" font-size="13" letter-spacing="1.2" fill="#6a6255">BEST-KNOWNS MATCHED OR BEATEN</text>
-    <text x="20" y="60" font-family="Georgia, serif" font-size="26" fill="#b0562f">39<tspan font-size="17" fill="#6a6255">&#160;/ 44 instances</tspan></text>
+    <text x="20" y="60" font-family="Georgia, serif" font-size="26" fill="#b0562f">40<tspan font-size="17" fill="#6a6255">&#160;/ 44 instances</tspan></text>
 
     <rect x="330" y="0" width="286" height="74" rx="9" fill="#fbf8f1" stroke="#e2d9c8"/>
     <text x="350" y="30" font-family="Menlo, monospace" font-size="13" letter-spacing="1.2" fill="#6a6255">VERIFIED THREE WAYS</text>
